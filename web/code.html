@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VU · 代码探索</title>
+  <link rel="stylesheet" href="/code/code.css">
+  <script src="/code/vendor-shim.js" defer></script>
+  <script src="/code/tracery.js" defer></script>
+  <script type="module" src="/code/code.mjs"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap">
+    <a class="brand" href="/" aria-label="返回代码探索首页">VU<span>.</span></a>
+    <nav aria-label="代码探索"><a href="#library">开放发现</a><a href="#lab">定向研究</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="library" aria-labelledby="page-title">
+      <h1 id="page-title">代码里的创造</h1>
+      <form id="search" class="tools" role="search">
+        <label class="visually-hidden" for="terms">查找代码创造</label>
+        <input id="terms" type="search" maxlength="160" placeholder="查找随机、缓存、版本比较…">
+        <button disabled>搜索</button>
+      </form>
+      <p id="search-status" class="status" role="status"></p>
+      <div class="library">
+        <div id="assets" class="assets" aria-label="代码创造"></div>
+        <article id="asset" class="asset" aria-live="polite"></article>
+      </div>
+    </section>
+    <section id="lab" class="lab" aria-labelledby="lab-title">
+      <div class="lab-head">
+        <h2 id="lab-title">改一段，看看哪里会跟着变</h2>
+        <p>同一篇短故事，用 Tracery 保住角色身份，再比较不同的随机取样方式。</p>
+      </div>
+      <form id="experiment" class="tools experiment">
+        <label>改动<select id="edit"></select></label>
+        <label>起始种子<input id="seed" type="number" min="0" max="999999" step="1" value="12" required></label>
+        <label>样本数<select id="size"></select></label>
+        <button>运行比较</button>
+      </form>
+      <p id="lab-status" class="status" role="status"></p>
+      <div id="run-output"></div>
+      <section id="follow" class="follow" aria-labelledby="follow-title" hidden>
+        <h3 id="follow-title">沿这条证据继续</h3>
+        <p id="selected" class="status"></p>
+        <form id="follow-form" class="tools experiment">
+          <label>在该段开头加入<select id="perturbation"></select></label>
+          <label>自写短句，可留空<input id="draft" maxlength="60" placeholder="墙上留着一枚刻痕。"></label>
+          <button>比较段落与句子取样</button>
+          <button type="button" class="secondary" id="find-boundary">找出会影响原句的改动</button>
+          <button type="button" class="secondary" id="remember">记住这条证据</button>
+        </form>
+        <div id="follow-output"></div>
+      </section>
+      <section id="memory" class="memory" aria-label="本机保留的证据" hidden>
+        <p id="memory-text"></p>
+        <button type="button" class="secondary" id="resume">回到这次探索</button>
+        <button type="button" class="secondary" id="forget">忘记</button>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+:root { color-scheme: light; color: #212c25; background: #f7f6f1; font: 16px/1.6 "Microsoft YaHei", system-ui, sans-serif; --green: #255c46; --line: #d4ddd2; --muted: #4b6052; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: var(--green); text-underline-offset: .2em; }
+p { margin: .6rem 0 1rem; }
+h1, h2, h3, h4 { line-height: 1.35; margin: 0 0 .75rem; }
+button, input, select { font: inherit; }
+button, input, select { border: 1px solid var(--line); border-radius: .42rem; min-height: 2.8rem; padding: .53rem .82rem; }
+input, select { background: white; color: inherit; max-width: 100%; }
+button { color: white; background: var(--green); border-color: var(--green); font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+.secondary { color: var(--green); background: transparent; border-color: var(--line); }
+:focus-visible { outline: 3px solid #32846a; outline-offset: 3px; }
+.wrap { width: min(1080px, calc(100% - 2rem)); margin: auto; }
+.mast { border-bottom: 1px solid var(--line); background: #fffdf8; }
+.mast .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.2rem; }
+.mast nav { display: flex; gap: 1.25rem; }
+.brand { text-decoration: none; font-weight: 800; font-size: 1.7rem; letter-spacing: -.08em; color: inherit; }
+.brand span { color: var(--green); }
+main { padding: 2.7rem 0 4rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.55rem); font-weight: 720; letter-spacing: -.045em; }
+h2 { font-size: clamp(1.45rem, 4vw, 2.15rem); }
+.tools { display: flex; align-items: end; flex-wrap: wrap; gap: .7rem; }
+#search { max-width: 36rem; }
+#terms { flex: 1; min-width: 0; }
+.status { color: var(--muted); font-size: .91rem; }
+.status:empty { display: none; }
+.library { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.15fr); gap: 1rem; margin-top: .9rem; }
+.assets { display: grid; gap: .4rem; align-content: start; }
+.assets button { color: inherit; background: #fffdf8; text-align: left; border-color: var(--line); font-weight: 560; }
+.assets button[aria-pressed="true"] { background: #e5eee5; box-shadow: inset .22rem 0 var(--green); }
+.asset, .follow, .memory { background: #fffdf8; border: 1px solid var(--line); border-radius: .65rem; padding: clamp(.9rem, 3vw, 1.6rem); overflow-wrap: anywhere; }
+.asset:empty { display: none; }
+.version { color: var(--muted); font-size: .82rem; margin-bottom: .8rem; }
+.asset dl { margin: 1.15rem 0; }
+dt { color: var(--green); font-weight: 650; }
+dd { margin: .18rem 0 .8rem; }
+.links, .witnesses { display: flex; flex-wrap: wrap; gap: .6rem .9rem; }
+.lab { border-top: 1px solid var(--line); margin-top: 3.1rem; padding-top: 2.15rem; }
+.lab-head p { color: var(--muted); }
+.experiment label { display: grid; gap: .25rem; color: var(--muted); font-size: .89rem; }
+#seed { width: 7rem; }
+.follow, .memory { margin-top: 1.3rem; }
+.axis-option { display: inline-flex; align-items: center; gap: .5rem; margin-top: .4rem; cursor: pointer; }
+.axis-option input { min-height: auto; }
+.results { margin-top: 1rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: .6rem 0; text-align: left; }
+th, td { border-bottom: 1px solid var(--line); padding: .6rem .65rem; }
+td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+details { border: 1px solid var(--line); border-radius: .45rem; margin: .65rem 0; background: #fffdf8; padding: .55rem .8rem; }
+summary { cursor: pointer; font-weight: 620; }
+.stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .9rem; }
+.stories article { border-inline-start: 2px solid var(--line); padding-inline-start: .8rem; }
+.stories p { margin: .3rem 0 .8rem; }
+.stories b { display: block; font-size: .82rem; color: var(--muted); }
+.changed { background: #f3e5c6; border-radius: .25rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 660px) { .library, .stories { grid-template-columns: 1fr; } .assets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

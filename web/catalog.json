@@ -1,0 +1,146 @@
+[
+  {
+    "id": "tracery",
+    "title": "Tracery · 局部身份绑定",
+    "kind": "生成语法",
+    "version": "tracery-grammar 2.8.4 · 分发声明 ISC · 作者仓库 Apache-2.0",
+    "action": "#人物# 可以每次抽取。先抽一次，再绑定到标签作用域，同一角色就能出现在整个段落中。",
+    "evidence": "256 次独立抽取中 134 次首尾身份不同。作用域绑定下 256 次保持一致，嵌套故事退出后恢复主角。",
+    "boundary": "顶层裸动作可能留下状态。标签树记录了输出，却未保留赋值动作内的完整抽取节点。",
+    "possibility": "保住角色，再独立控制场景或句子的随机变化。",
+    "links": [
+      [
+        "固定发行源码",
+        "https://github.com/v21/tracery/blob/ae7c0a2f877811ce124d7e2b4c55a685cf6ded51/tracery.js"
+      ],
+      [
+        "分发声明",
+        "https://registry.npmjs.org/tracery-grammar/2.8.4"
+      ],
+      [
+        "作者与作品",
+        "https://tracery.io/"
+      ]
+    ]
+  },
+  {
+    "id": "random123",
+    "title": "Random123 · 按事件取样",
+    "kind": "随机数",
+    "version": "SC11 · Philox 原件 · BSD-3-Clause",
+    "action": "用计数器和键取得指定抽样。插入另一个计算事件时，原事件不必根据调用位置重新编号。",
+    "evidence": "下方文本实验用自有确定性取样流验证事件寻址的思路。默认插入天气对照中，整篇取样有段外变化的样本是 32/32，每段取样是 0/32。",
+    "boundary": "选择什么算同一个事件是应用的责任。这里使用 VU 的文本实验取样流，Philox 原件供对照阅读。",
+    "possibility": "沿文本实验继续比较段落和句子取样，检查不同编辑影响的范围。",
+    "links": [
+      [
+        "Philox 源码",
+        "https://github.com/DEShawResearch/random123/blob/9545ff6413f258be2f04c1d319d99aaef7521150/include/Random123/philox.h"
+      ],
+      [
+        "作者与论文",
+        "https://random123.com/"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite",
+    "title": "SQLite FTS5 · 命中文字定位",
+    "kind": "检索",
+    "version": "SQLite 3.50.4 · Public Domain",
+    "action": "highlight() 标出实际命中文字，解释一件材料为何出现在检索结果里。",
+    "evidence": "九条实查命中的排序和 BM25 未变。对同一词面，出处可能是题名或编辑说明。",
+    "boundary": "两字词的 trigram 查询可能漏掉全部结果，短片段也可能截断英文。原文与归一化索引需要分别核对。",
+    "possibility": "进一步区分源码、维护者解释与编辑摘要的命中依据。",
+    "links": [
+      [
+        "FTS5 源码",
+        "https://github.com/sqlite/sqlite/blob/version-3.50.4/ext/fts5/fts5_aux.c"
+      ],
+      [
+        "官方接口及条件",
+        "https://www.sqlite.org/fts5.html"
+      ]
+    ]
+  },
+  {
+    "id": "exitstack",
+    "title": "CPython ExitStack · 组合清理",
+    "kind": "资源组织",
+    "version": "CPython 3.14.7 · PSF License",
+    "action": "动态建立清理次序，允许在运行中决定资源数量和回调。",
+    "evidence": "和原生嵌套 with 对照，有限枚举定位了方法绑定、异常链丢失及重抛自环。原消费路径另在 unittest.mock 上复核。",
+    "boundary": "清理步骤都执行，诊断信息仍可能不同。3.15 的描述符行为已演化，不能把旧样本当成现行合同。",
+    "possibility": "用嵌套控制流当参照，继续查其他动态资源组合的可替换边界。",
+    "links": [
+      [
+        "CPython 源码",
+        "https://github.com/python/cpython/blob/v3.14.7/Lib/contextlib.py"
+      ]
+    ]
+  },
+  {
+    "id": "cached-property",
+    "title": "CPython cached_property · 去锁与兼容性",
+    "kind": "并行与缓存",
+    "version": "CPython 3.14.7 复跑及两次历史改动 · PSF License",
+    "action": "普通属性读取、不同实例并行及 super() 继承访问，需要不同参照。",
+    "evidence": "四个不同冷实例的结构对照从约 246 毫秒变为 64 毫秒。四线程读取同一冷实例，getter 则由一次变为四次。恢复显式查询后，受测 super() 路径再次只算一次。",
+    "boundary": "旧版用共享锁结构模型，缺正式服务吞吐数据。不同实例的收益不能替代同一实例的并发合同。",
+    "possibility": "在复用缓存前先区分共享对象、重复计算代价和框架实际调用路径。",
+    "links": [
+      [
+        "恢复查询的提交",
+        "https://github.com/python/cpython/commit/838406b4fc044c0b2f397c23275c69f16a76205b"
+      ],
+      [
+        "去锁的提交",
+        "https://github.com/python/cpython/commit/056dfc71dce15f81887f0bd6da09d6099d71f979"
+      ]
+    ]
+  },
+  {
+    "id": "singledispatch",
+    "title": "CPython singledispatch · 缓存与类型分派",
+    "kind": "扩展机制",
+    "version": "CPython 3.14.7 · PSF License",
+    "action": "第三方类型可通过虚拟继承接入已有分派，正式注册会触发缓存失效。",
+    "evidence": "两种 ABC 声明混用时，匹配歧义可能随注册顺序变化。原地替换基类后，新旧分派器在受测组合中选了不同实现。",
+    "boundary": "两种反例均经公开调用复跑。真实项目中是否出现过同样故障仍未知。",
+    "possibility": "比较扩展点时同时检查冷暖调用、精确注册与多个扩展争用的结果。",
+    "links": [
+      [
+        "冻结源码",
+        "https://github.com/python/cpython/blob/v3.14.7/Lib/functools.py"
+      ],
+      [
+        "设计原件",
+        "https://peps.python.org/pep-0443/"
+      ]
+    ]
+  },
+  {
+    "id": "range-diff",
+    "title": "Git range-diff · 续读修改过的提交",
+    "kind": "版本比较",
+    "version": "固定上游源码与公开投稿标签 · GPL-2.0",
+    "action": "先配相同补丁，再对余下变化做全局配对，保留创建与删除的可能。",
+    "evidence": "真实 path-walk 的 6→7 件投稿中得到一对不变、五对改写和一条新增。调高配对意愿找回一段真实重写，也误配了独立投稿。",
+    "boundary": "机器配对适合作阅读起点。要证明实际演化关系，仍要看提交说明、标签和评审。",
+    "possibility": "复用到连续版本审阅，再以人类已有投稿记录检查错配。",
+    "links": [
+      [
+        "冻结源码",
+        "https://github.com/git/git/blob/v2.55.0/range-diff.c"
+      ],
+      [
+        "公开投稿讨论",
+        "https://marc.info/?l=git&m=173037802712523&w=2"
+      ],
+      [
+        "官方手册",
+        "https://git-scm.com/docs/git-range-diff"
+      ]
+    ]
+  }
+]

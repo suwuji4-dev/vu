@@ -1,0 +1,8 @@
+{
+  "name": "vu",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "tracery-grammar": "2.8.4"
+  }
+}
