@@ -142,5 +142,77 @@
         "https://git-scm.com/docs/git-range-diff"
       ]
     ]
+  },
+  {
+    "id": "sqlite-snapshots",
+    "title": "SQLite · 快照保留的是哪一版",
+    "kind": "持久化",
+    "version": "SQLite 3.50.4 · Online Backup API / VACUUM INTO",
+    "action": "通过 SQLite 读视图生成副本。根据用途选择新连接或先固定读事务，再核对副本的提交内容。",
+    "evidence": "提交后四种副本都通过完整性检查，只有新读者备份与 VACUUM INTO 读到最新提交。同样缩到 24,576 字节，备份后原地 VACUUM 改变了无索引表的隐式行地址，VACUUM INTO 在样本中保留了它。",
+    "boundary": "主文件单独复制可能漏掉 WAL。固定读者可主动保留旧视图。隐式行地址没有跨操作的通用保证。",
+    "possibility": "比较实验恢复时，分别核对文件完整性、选定的已提交版本与下游仍依赖的记录身份。",
+    "links": [
+      [
+        "备份接口",
+        "https://sqlite.org/c3ref/backup_finish.html"
+      ],
+      [
+        "固定版本的复制实现",
+        "https://github.com/sqlite/sqlite/blob/version-3.50.4/src/insert.c#L3277-L3295"
+      ],
+      [
+        "复跑快照与 VU 尺度比较",
+        "https://github.com/suwuji4-dev/vu/blob/v0.2.0/examples/code-discovery.md#sqlite-snapshots"
+      ]
+    ]
+  },
+  {
+    "id": "git-histogram",
+    "title": "Git histogram · 同一变更的不同读法",
+    "kind": "版本比较",
+    "version": "Git 2.55.0 · CPython 3.12 → 3.13",
+    "action": "从 JGit 引入的 histogram 允许低频重复行作为差异锚点。把不同表示用于同一底稿与目标，可发现值得打开原件的分歧。",
+    "evidence": "asyncio.as_completed 的同一声明行在 Myers 中保留为上下文，在其他三种算法中标为删增。四份补丁还原到同一文件，稳定补丁 ID 各异。实际调用中，两种迭代都得到结果 42，异步迭代还返回原 Task。",
+    "boundary": "改动行更少与保留评审入口是两项尺度。对齐不决定 API 合同，也未实测评审者效率。",
+    "possibility": "在跨版本回看时保留对齐参数，沿声明再检查能否从结果追到原请求。",
+    "links": [
+      [
+        "固定 Git 源码",
+        "https://github.com/git/git/blob/v2.55.0/xdiff/xhistogram.c"
+      ],
+      [
+        "调用者原工单",
+        "https://github.com/python/cpython/issues/77714"
+      ],
+      [
+        "复跑四种差异与调用",
+        "https://github.com/suwuji4-dev/vu/blob/v0.2.0/examples/code-discovery.md#git-diff-and-python-task-identity"
+      ]
+    ]
+  },
+  {
+    "id": "sequence-matching",
+    "title": "CPython difflib · 相同文本能否认出同一事件",
+    "kind": "记录比较",
+    "version": "CPython 3.14.7 · GNU diff 3.12 对照",
+    "action": "先找连续匹配段，再把左右剩余部分分别比较。用正反方向及独立事件身份检查文本对齐。",
+    "evidence": "重复记录从 199 行添至 200 行，默认自动过滤使两方向的匹配分别为 0 和 199。两处插入的后续实验里，保留两个稳定检查点找回全部 200 条原事件，一个锚点找回 100 条。",
+    "boundary": "标签完全相同也可能隐藏身份变化。关闭自动过滤在本轮重复长序列上增加耗时；锚点本身的稳定性要从原记录核实。",
+    "possibility": "为反复追读的操作保留少量真实阶段标记，并在需要一一对应时核对独立事件地址。",
+    "links": [
+      [
+        "固定 CPython 实现",
+        "https://github.com/python/cpython/blob/v3.14.7/Lib/difflib.py"
+      ],
+      [
+        "重复标签原工单",
+        "https://github.com/python/cpython/issues/47235"
+      ],
+      [
+        "复跑事件配对探针",
+        "https://github.com/suwuji4-dev/vu/blob/v0.2.0/examples/code-discovery.md#cpython-sequence-matching"
+      ]
+    ]
   }
 ]
