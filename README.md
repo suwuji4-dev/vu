@@ -1,19 +1,23 @@
 # VU
 
-An experimental tool for discovering, understanding, and reusing the value of code.
+VU v0.4.0 is an experimental tool for discovering, understanding, and reusing the value of code.
 
-VU gives you a local code exploration desk. Search curated cases in a Chinese-language interface, follow links to the upstream code, and rerun a text generation experiment that combines Tracery's scoped bindings with separately addressed random streams.
+| Entry point | Use it to |
+| --- | --- |
+| **Browser** | Search curated code cases, open upstream sources, and rerun the Tracery text experiment with separately addressed random streams. |
+| **Research CLI** | Search the larger public library and optional local records, follow evidence-backed relationships, combine local query routes, revisit saved evidence, and generate Chinese Markdown reports. |
+| **Model-assisted research** | Give a model the [find-value guide](skills/find-value/SKILL.md) and use the same CLI on demand. |
 
 ## Run locally
 
-You need Python 3.10+ with SQLite FTS5 and its trigram tokenizer, Node.js 22+ with npm, and a recent browser. No Python packages or model service are required. From the repository root:
+The browser and CLI require Python 3.10+ with SQLite FTS5 and its trigram tokenizer. The browser also requires Node.js 22+ with npm and a recent browser. Start the browser desk from the repository root.
 
 ```sh
 npm ci --ignore-scripts
-python -B serve.py
+python3 -B serve.py
 ```
 
-On Windows, use `py -3 -B serve.py` if Python is installed through the launcher. Open <http://127.0.0.1:8765/>. Use `--port 8766` if the default port is busy. npm downloads the pinned Tracery dependency at setup. The app runs on the loopback interface, and uses browser storage for the evidence you choose to remember.
+On Linux, use `python3` in the commands below if `python` is unavailable. On Windows, use `py -3 -B serve.py` with the Python launcher. Open <http://127.0.0.1:8765/>. Use `--port 8766` if the default port is busy. npm downloads pinned Tracery during browser setup. The app binds to loopback and uses browser storage for the evidence you choose to remember. For the CLI alone, skip npm and the server. The basic CLI and browser require no model service.
 
 ## Four questions to try
 
@@ -34,13 +38,38 @@ Use the local research command to prepare a Chinese Markdown report. It needs Py
 python -B research.py "Python resource cleanup" --search github --output research-report.md --evidence research-evidence.json
 python -B research.py "游戏存档" --offline --material path/to/local-code --output local-report.md
 python -B research.py "资源清理" --asset exitstack --material https://github.com/python/cpython/blob/v3.14.7/Lib/contextlib.py
+python -B research.py "补丁重排后辨认旧评审对应到哪里" --offline
+python -B research.py "怎么让程序在崩溃以后接着玩" --offline --variant "进程中断时，恢复最后提交的游戏进度" --output resume.md --evidence resume.json
+python -B research.py revisit resume.json --output resume-revisited.md
 ```
 
-Use `py -3 -B` in place of `python -B` on Windows if using the Python launcher. `--asset` selects a catalog ID from [the case catalog](web/catalog.json). Repeat `--material` for up to four local paths or public HTTPS links. GitHub repository inputs use a small file sample pinned to the resolved commit. For an exact file, a GitHub permalink is preferred. The command reads UTF-8 text and plain HTML; provide an exported text copy of other document formats or of pages that need sign-in. Use new filenames for the report and optional evidence JSON.
+Use `py -3 -B` in place of `python -B` on Windows if using the Python launcher. `--asset` selects an ID from the [case catalog](web/catalog.json) or the [research library](research-library.json). Use `--library path/to/cases.json` to include your own records. The file follows the research library's JSON format, and local original and relation references resolve relative to it. Case IDs must be unique across the loaded files. `--material` accepts up to four local paths or public HTTPS links. GitHub repository inputs use a sample pinned to the resolved commit. For an exact file, a GitHub permalink is preferred. Use new filenames for the report and optional evidence JSON.
 
 Search is optional. `--search github` sends the typed topic and related public catalog terms to GitHub's anonymous search API. Results and access failures are recorded. An online topic without supplied material follows a small number of returned repository leads. The default mode reads links you explicitly supply and gives search suggestions. `--offline` disables network requests. Source text and local paths stay on the machine, and fetched code is never run.
 
-The report shows where to look, static source observations, relevant prior measurements, and a next comparison. Python source receives syntax-based observations. Other languages and text provide source locations and visible document leads. Performance, correctness in use, and applicability require runtime or human evidence.
+### When GitHub access goes through a proxy
+
+Direct HTTPS reading checks destination addresses, including redirected destinations. If your managed network resolves GitHub to a virtual address, use an HTTP CONNECT proxy you trust and supply its actual host and port. The example port is illustrative.
+
+```sh
+python -B research.py "Python resource cleanup" --search github --github-proxy http://127.0.0.1:7890
+```
+
+This option applies only to requests made to `api.github.com`, including GitHub repository and file samples. The proxy resolves the tunnel target. VU verifies TLS for GitHub and the API route does not follow redirects. The proxy setting accepts an HTTP address without credentials. Other public HTTPS links retain their direct address checks, and ambient proxy variables do not change the research reader.
+
+If the environment provides only a connector or browser, or the request still fails, acquire the public source with GitHub, a browser, or Git. Save a UTF-8 source file, README, or exported text, and retain its source URL and revision in your notes. Then research it locally.
+
+```sh
+python -B research.py "trace the cleanup entry point" --offline --material path/to/exported-source.txt --output local.md --evidence local.json
+```
+
+The report shows why a case was retrieved and links to source-backed comparisons, prior measurements, and exceptions. Curated capability phrases are stronger retrieval signals than general text matches. Neither signal measures case quality. Research records can hold a source lead or an actual measurement with its conditions. The optional local library supplies local context without contributing titles or expansion terms to online queries. With `--search github`, the typed topic itself goes to GitHub.
+
+`--variant` records a user-supplied local reformulation, and `--model-variant` records a model-supplied one. Both flags share the limit of two independently ranked alternatives. State an action, a failure condition, or another expression of the goal. Route results identify who supplied the wording. If a Chinese query returns no cases, VU can suggest cases sharing several distinct character pairs with capability text. These are lexical leads. Variant text and variant-derived cases stay out of online queries.
+
+Use `python -B research.py revisit research-evidence.json --output revisited.md` to reopen a saved research result with the current report renderer. This reads the evidence file and preserves the original retrieval, materials, and cases. It performs no online requests and uses a new output file. The report identifies sampled material, historical case evidence, and related leads by their source.
+
+Python source receives syntax-based observations. Other languages and text provide source locations and visible document leads. Performance, correctness in use, and applicability require runtime or human evidence.
 
 ## Compare two text implementations
 
@@ -52,11 +81,13 @@ py -3 -m venv .vu-research-env
 .\.vu-research-env\Scripts\python.exe -B research.py compare "Write text into a quoted attribute" --left html:escape --right xml.sax.saxutils:escape --alphabet 'a&<>"' --avoid '"' --output compare.md --evidence compare.json
 ```
 
+On Linux, create the environment with `python3 -m venv .vu-research-env`. Use `./.vu-research-env/bin/python` for both pip installation and the comparison command.
+
 Use new output paths. Public-source browsing and search keep their existing commands and need no optional packages. They never pass a discovered repository to the comparison runner. The runner accepts Python-source functions in the installed standard library, and reviewed, self-contained local Python files as `path.py:function` only if you explicitly add `--trusted-local`. It starts a separate process in a temporary directory, passes a limited environment, restricts network requests and writes with Python auditing, and enforces a timeout. These checks help contain trusted experiments. Use an actual OS sandbox for untrusted code. Compare currently handles two objects, bounded text inputs, and deterministic outputs. It makes no performance, semantic equivalence, or exhaustive claims.
 
 ## Limits
 
-Search matches the bundled catalog's text. The browser lab compares a fixed text generation experiment with user-selected criteria. The command-line examples use small, purpose-built samples. Automated repository ingestion, general code quality assessment, and arbitrary source-code analysis are outside this baseline.
+The browser matches its curated catalog and runs a fixed text generation experiment with user-selected criteria. CLI rankings help locate cases by source, capability wording and related evidence. HyDE is a linked research case. General retrieval gains and gains in model creativity are open research questions.
 
 VU's original work is distributed under the [MIT License](LICENSE). See [changes](CHANGELOG.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Report observed results, failed assumptions, or reuse ideas in Issues. Pull requests can include a runnable example or evidence that changes a case's conclusion.
 

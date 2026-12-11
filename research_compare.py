@@ -205,8 +205,8 @@ def main(argv):
     try:
         specs = [target(item, args.trusted_local) for item in (args.left, args.right)]
         notes = []
-        catalog = json.loads((Path(__file__).parent / "web/catalog.json").read_text(encoding="utf-8"))
-        cases = pick_cases(catalog, [args.asset], "", notes) if args.asset else []
+        from research_library import bundled_cases
+        cases = pick_cases(bundled_cases(), [args.asset], "", notes) if args.asset else []
         inputs = {"purpose": args.purpose, "sources": specs, "alphabet": "".join(dict.fromkeys(args.alphabet)),
                   "min_size": args.min_size, "max_size": args.max_size, "examples": args.examples,
                   "avoid": "".join(dict.fromkeys(args.avoid)), "shorter": args.shorter}

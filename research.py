@@ -2,15 +2,18 @@
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
 import sqlite3
 import sys
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
-from research_materials import PublicReader, github_target, read_material, read_repository, search_github
-from research_value import IDENTIFIER, MEANINGS, observe, render
+from research_materials import PublicReader, github_proxy_address, github_target, read_material, read_repository, search_github
+from research_library import bundled_cases, case_index, load_cases, related_cases
+from research_queries import fuse_routes, partial_matches
+from research_value import IDENTIFIER, MEANINGS, observe, plain, render
 
 
 ROOT = Path(__file__).resolve().parent
@@ -35,35 +38,88 @@ def terms_of(topic):
     return list(dict.fromkeys(terms))[:28]
 
 
+def source_matches(case, topic):
+    query = topic.casefold().strip().rstrip("/")
+    identifiers = {case["id"].casefold(), case["title"].casefold(),
+                   case["title"].split("·", 1)[0].strip().casefold(), case["version"].casefold()}
+    version_pattern = r"(?<![\w.])v?\d+\.\d+(?:\.\d+)?(?![\w.])"
+    identifiers.update(re.findall(version_pattern, case["version"].casefold()))
+    for _, url in case["links"]:
+        identifiers.add(url.casefold().rstrip("/"))
+        parsed = urlsplit(url.casefold())
+        parts = parsed.path.strip("/").split("/")
+        if parsed.hostname == "github.com" and len(parts) >= 2:
+            repository = parts[1].removesuffix(".git")
+            identifiers.update({repository, parts[0] + "/" + repository})
+            if len(parts) >= 4 and parts[2] in {"blob", "tree", "commit"}:
+                ref = parts[3]
+                if re.fullmatch(version_pattern, ref.removeprefix("version-")) or re.fullmatch(r"[a-f0-9]{7,40}", ref):
+                    identifiers.add(ref)
+                    identifiers.add(parts[0] + "/" + repository + "@" + ref)
+    return query in identifiers
+
+
+def capability_terms(text):
+    return {word.casefold() for word in WORDS.findall(text) if word.casefold() not in CASE_STOP_WORDS}
+
+
+def capability_aliases(case, topic):
+    query = topic.casefold().strip()
+    authored = []
+    for item in case.get("research_terms", []):
+        authored.append(item["term"].casefold())
+        authored.extend(alias.strip().casefold() for alias in re.split(r"[、,，;；]", item["use"]))
+    return list(dict.fromkeys(alias for alias in authored if alias and (
+        alias == query or
+        ((len(capability_terms(alias)) > 1 or re.fullmatch(r"[\u3400-\u9fff]{2,}", alias))
+         and re.search(r"(?<![a-z0-9_])" + re.escape(alias) + r"(?![a-z0-9_])", query)))))
+
+
+def capability_overlap(case, topic, terms):
+    if capability_aliases(case, topic):
+        return True
+    description = " ".join(case[key] for key in ("title", "kind", "action", "evidence", "boundary", "possibility"))
+    description += " " + " ".join(item["use"] + " " + item["term"] for item in case.get("research_terms", []))
+    if len(capability_terms(topic) & capability_terms(description)) >= 2:
+        return True
+    # A single incidental Chinese bigram is too weak unless explicitly authored as a use.
+    return any(re.fullmatch(r"[\u3400-\u9fff]{3,}", term) and term in description for term in terms)
+
+
 def pick_cases(catalog, requested, topic, notes):
     by_id = {case["id"]: case for case in catalog}
     selected = [by_id[name] for name in dict.fromkeys(requested)]
+    explicit = [case for case in catalog if case not in selected and source_matches(case, topic)]
+    if explicit:
+        notes.append("部分案例按明确项目、地址或版本定位，可阅读原件后判断用途")
+        return (selected + explicit)[:3]
     terms = [term for term in terms_of(topic) if term.casefold() not in CASE_STOP_WORDS]
     if not terms:
         return selected
+    candidates = [case for case in catalog if case not in selected and capability_overlap(case, topic, terms)]
+    if not candidates:
+        return selected
     data = {
-        "sources": {case["id"]: {"title": case["title"], "ref": case["links"][0][1]} for case in catalog},
+        "sources": {case["id"]: {"title": case["title"], "ref": case["links"][0][1]} for case in candidates},
         "objects": [
             {"id": case["id"], "title": case["title"], "kind": case["kind"], "source": case["id"],
-             "text": "\n".join([case["id"], case["version"], case["action"], case["evidence"],
+             "text": "\n".join([case["id"], case["kind"], case["action"], case["evidence"],
                                 case["boundary"], case["possibility"],
-                                *[item["use"] + " " + item["term"] for item in case.get("research_terms", [])],
-                                *[url for _, url in case["links"]]])}
-            for case in catalog
+                                *[item["use"] + " " + item["term"] for item in case.get("research_terms", [])]])}
+            for case in candidates
         ],
         "evidence": [],
     }
+    authored = {case["id"]: max(map(len, capability_aliases(case, topic)), default=0) for case in candidates}
     try:
-        matches = compare_evidence(data, {"narrative": "从真实案例寻找检索参照",
-                                         "search": {"terms": terms, "limit": 3}})["search"]["hits"]
+        matches = compare_evidence(data, {"narrative": "从真实案例找同题能力",
+                                         "search": {"terms": terms}})["search"]["hits"]
     except sqlite3.Error:
-        notes.append("本机 SQLite 缺少 FTS5 trigram，仍可指定已有案例及本地材料")
-        return selected
-    for match in matches:
-        case = by_id[match["id"]]
-        if case not in selected:
-            selected.append(case)
-    return selected[:3]
+        notes.append("本机 SQLite 全文检索不可用，保留已录入词组命中的案例")
+        matches = []
+    ranked = list(dict.fromkeys([match["id"] for match in matches] + [key for key in authored if authored[key]]))
+    ranked.sort(key=lambda key: -authored[key])
+    return (selected + [by_id[key] for key in ranked])[:3]
 
 
 def discover_queries(topic, cases):
@@ -84,13 +140,7 @@ def discover_queries(topic, cases):
         title_terms = IDENTIFIER.findall(case["title"])
         research_terms = sorted(case.get("research_terms", []), key=lambda item: -sum(
             word in item["use"].casefold() for word in existing if len(word) >= 2))
-        source_terms = [
-            word for _, url in case["links"]
-            for segment in [url.rsplit("/", 1)[-1].split("#")[0].split(".")[0]]
-            if not re.fullmatch(r"[0-9a-fA-F]{7,}|v[0-9]+", segment)
-            for word in IDENTIFIER.findall(segment)
-        ]
-        choices = [word for word in dict.fromkeys([row["term"] for row in research_terms] + title_terms + source_terms)
+        choices = [word for word in dict.fromkeys([row["term"] for row in research_terms] + title_terms)
                    if word.casefold() not in GENERIC | existing and not word.isdigit()]
         if not choices:
             continue
@@ -128,7 +178,8 @@ def online_results(reader, planned, notes):
     searches = []
     for label, query in planned:
         try:
-            searches.append({"kind": label, **search_github(reader, query)})
+            source = "程序依据公开案例扩展" if label == "既有案例扩展" else "原始意愿"
+            searches.append({"kind": label, "source": source, **search_github(reader, query)})
         except NETWORK_ERRORS as error:
             notes.append(f"GitHub {label}查询未完成（{error}）；仍可使用辅助检索和本地材料")
     return searches
@@ -138,9 +189,12 @@ def follow_candidate(reader, searches, topics, notes):
     original = next((search for search in searches if search["kind"] == "原始意愿"), None)
     baseline = {item["name"] for item in original["results"]} if original is not None else set()
     checked = set()
-    for search in reversed(searches):
-        novel_first = sorted(search["results"], key=lambda item: item["name"] in baseline)
-        for item in novel_first:
+    expanded = next((search for search in searches if search["kind"] == "既有案例扩展"), None)
+    novel_first = sorted(expanded["results"], key=lambda item: item["name"] in baseline) if expanded else []
+    queues = [(expanded, novel_first[:1]), (original, original["results"] if original else []),
+              (expanded, novel_first[1:])]
+    for search, queue in queues:
+        for item in queue:
             if item["name"] in checked:
                 continue
             if len(checked) >= 2:
@@ -152,6 +206,14 @@ def follow_candidate(reader, searches, topics, notes):
             except NETWORK_ERRORS as error:
                 notes.append(f"{item['name']}: 候选源码读取失败（{error}）")
                 continue
+            if items and search is expanded:
+                marker = search["query"].partition('"')[2].partition('"')[0]
+                literal = re.compile(r"(?<!\w)" + re.escape(marker) + r"(?!\w)", re.IGNORECASE)
+                documents = [material.text for material in items
+                             if material.name.rsplit("/", 1)[-1].casefold().startswith("readme")]
+                if not marker or not any(literal.search(body) for body in [item["name"], item["description"], *documents]):
+                    notes.append(f"{item['name']}：候选原件未印证扩展词「{marker}」，保留在在线候选中")
+                    continue
             if items:
                 return items, {"name": item["name"], "via": search["kind"],
                                "query": search["query"],
@@ -181,15 +243,46 @@ def material_suggestions(observations):
     return suggestions
 
 
-def research(topic, materials, requested, search, offline):
+def research(topic, materials, requested, search, offline, library=None, variants=(), model_variants=(),
+             github_proxy=None):
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with (ROOT / "web/catalog.json").open(encoding="utf-8") as catalog_file:
-        catalog = json.load(catalog_file)
+    public = bundled_cases()
+    local = load_cases(library, local=True) if library is not None else []
+    catalog = public + local
+    by_id = case_index(catalog)
     notes = []
     tastes = terms_of(topic)
-    cases = pick_cases(catalog, requested, topic, notes)
-    suggestions, planned = discover_queries(topic, cases)
-    reader = None if offline else PublicReader()
+    locator = materials[0] if not topic and materials and materials[0].startswith("https://") else ""
+    original = topic or locator
+    base_cases = pick_cases(catalog, requested, original, notes)
+    public_cases = [case for case in base_cases if case in public]
+    fixed = {case["id"] for case in base_cases
+             if case["id"] in requested or source_matches(case, original)}
+    routes = []
+    variants_with_source = [("用户改写", value) for value in variants]
+    variants_with_source += [("模型改写", value) for value in model_variants]
+    if variants_with_source:
+        pending = [case for case in catalog if case["id"] not in fixed]
+        hits = [{"id": case["id"]} for case in base_cases if case["id"] not in fixed]
+        if original:
+            routes.append({"query": original, "source": "原始意愿", "weight": 2,
+                           "hits": hits or partial_matches(pending, original)})
+        for source, variant in variants_with_source:
+            hits = [{"id": case["id"]} for case in pick_cases(pending, (), variant, notes)]
+            routes.append({"query": variant, "source": source, "weight": 1,
+                           "hits": hits or partial_matches(pending, variant)})
+    if not base_cases and not variants_with_source:
+        hits = partial_matches(catalog, topic)
+        if hits:
+            routes.append({"query": topic, "source": "原始意愿", "weight": 1, "hits": hits})
+    cases = base_cases
+    if routes:
+        order = [case["id"] for case in base_cases if case["id"] in fixed] + fuse_routes(routes)
+        cases = [by_id[case_id] for case_id in order[:3]]
+    suggestions, planned = discover_queries(topic, public_cases)
+    reader = None if offline else PublicReader(github_proxy)
+    if reader and github_proxy:
+        notes.append("GitHub API 使用显式配置的 HTTP CONNECT 代理")
     documents, refs = [], []
     for ref in materials:
         try:
@@ -200,14 +293,16 @@ def research(topic, materials, requested, search, offline):
             notes.append(f"{ref}: 未能读取材料（{error}）")
 
     searches = online_results(reader, planned, notes) if search == "github" and reader else []
+    if search == "github" and planned and reader and not searches:
+        notes.append("可通过 Git、浏览器或 GitHub 连接器取得原件，再使用 --offline --material 研究本地文本")
     selected = None
     if searches and not materials:
         documents, selected = follow_candidate(reader, searches, tastes, notes)
         if selected:
             notes.append(f"{selected['name']} 为查询候选；按检索来源和读取可用性选择，尚无优秀程度排名")
 
-    if search == "github" and reader and documents and cases:
-        for _, url in cases[0]["links"]:
+    if search == "github" and reader and documents and public_cases:
+        for _, url in public_cases[0]["links"]:
             if "/blob/" not in url or github_target(url) is None:
                 continue
             try:
@@ -228,12 +323,53 @@ def research(topic, materials, requested, search, offline):
         "materials": observations,
         "references": [observe(item, topic) for item in refs],
         "cases": cases, "suggestions": suggestions + material_suggestions(observations),
+        "case_matches": {
+            case["id"]: {"via": "指定案例" if case["id"] in requested else
+                         "原件定位" if source_matches(case, topic or locator) else
+                         "能力短语" if capability_aliases(case, topic) else
+                         "查询路径" if routes else "描述匹配",
+                         "phrases": capability_aliases(case, topic)}
+            for case in cases
+        },
+        "related_cases": related_cases(cases, by_id),
+        "query_routes": routes,
         "searches": searches, "selected_candidate": selected,
         "issues": notes,
     }
 
 
+def write_report(report, output):
+    if output:
+        with output.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(report)
+    else:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(report, end="")
+
+
+def revisit(argv):
+    parser = argparse.ArgumentParser(prog="research.py revisit", description="从保存的研究回执生成可回查的报告。")
+    parser.add_argument("evidence", type=Path, help="原 research 命令保存的 JSON 证据")
+    parser.add_argument("--output", type=Path, help="写入新的 Markdown 文件")
+    args = parser.parse_args(argv)
+    try:
+        original = args.evidence.read_bytes()
+        result = json.loads(original.decode("utf-8-sig"))
+        title, rest = render(result).split("\n", 1)
+        note = (f"> 回查原始研究回执 {plain(args.evidence.name)}"
+                f"（{plain(result.get('started_utc', '时间未记录'))}）。本次仅按回执重新生成报告。\n"
+                f"> 原始回执 SHA-256：`{hashlib.sha256(original).hexdigest()}`")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+        parser.error(f"无法回查研究回执：{error}")
+    try:
+        write_report(f"{title}\n\n{note}\n{rest}", args.output)
+    except OSError as error:
+        parser.exit(1, f"未能写入输出：{error}\n")
+
+
 def main():
+    if sys.argv[1:2] == ["revisit"]:
+        return revisit(sys.argv[2:])
     if sys.argv[1:2] == ["compare"]:
         from research_compare import main as compare_command
 
@@ -241,39 +377,60 @@ def main():
     parser = argparse.ArgumentParser(description="用主题、已有案例或材料生成 VU 的初步研究报告。")
     parser.add_argument("topic", nargs="?", default="", help="研究意愿，亦可直接提交一个 HTTPS 链接")
     parser.add_argument("--asset", action="append", default=[], metavar="ID", help="已有 VU 案例 ID，可重复")
+    parser.add_argument("--library", type=Path, help="同时查阅指定的本地 JSON 案例库")
+    parser.add_argument("--variant", action="append", default=[], metavar="QUERY",
+                        help="用户提供的本地查询改写")
+    parser.add_argument("--model-variant", action="append", default=[], metavar="QUERY",
+                        help="模型提供的本地查询改写，与 --variant 合计最多两条")
     parser.add_argument("--material", action="append", default=[], metavar="PATH_OR_URL",
                         help="本地文件、目录或公开 HTTPS 链接，可重复")
     parser.add_argument("--search", choices=["none", "github"], default="none",
                         help="可选在线搜索，GitHub 使用公开接口")
+    parser.add_argument("--github-proxy", metavar="HTTP_PROXY",
+                        help="仅 GitHub API 使用指定的可信 HTTP CONNECT 代理")
     parser.add_argument("--offline", action="store_true", help="关闭所有网络读取")
     parser.add_argument("--output", type=Path, help="写入新的 Markdown 文件")
     parser.add_argument("--evidence", type=Path, help="写入新的 JSON 证据文件")
     args = parser.parse_args()
     args.topic = " ".join(args.topic.split())
+    supplied = args.variant + args.model_variant
+    if len(supplied) > 2 or any(not value.strip() or len(value) > 160 for value in supplied):
+        parser.error("查询改写最多两条，每条 1 至 160 字")
     if args.topic.startswith(("https://", "http://")) and len(args.topic.split()) == 1:
         args.material.insert(0, args.topic)
         args.topic = ""
     if not (args.topic or args.material or args.asset):
         parser.error("请提供研究主题、--asset 或 --material")
+    seen_queries = {args.topic.casefold()}
+    variants, model_variants = [], []
+    for target, values in ((variants, args.variant), (model_variants, args.model_variant)):
+        for value in values:
+            query = " ".join(value.split())
+            if query.casefold() not in seen_queries:
+                seen_queries.add(query.casefold())
+                target.append(query)
     if len(args.topic) > 160 or len(args.material) > 4 or len(args.asset) > 3:
         parser.error("本次最多接收 160 字研究意愿、4 份材料和 3 件已有案例")
     if args.output and args.evidence and args.output.resolve() == args.evidence.resolve():
         parser.error("报告与证据需要使用不同路径")
+    if args.github_proxy is not None:
+        try:
+            github_proxy_address(args.github_proxy)
+        except ValueError as error:
+            parser.error(str(error))
     for path in (args.output, args.evidence):
         if path and path.exists():
             parser.error(f"输出文件已存在：{path}")
     try:
-        result = research(args.topic, args.material, args.asset, args.search, args.offline)
+        result = research(args.topic, args.material, args.asset, args.search, args.offline, args.library,
+                          variants, model_variants, args.github_proxy)
     except KeyError as error:
         parser.error(f"无法定位已有案例：{error}")
+    except (OSError, ValueError) as error:
+        parser.error(f"无法读取案例库：{error}")
     report = render(result)
     try:
-        if args.output:
-            with args.output.open("x", encoding="utf-8", newline="\n") as file:
-                file.write(report)
-        else:
-            sys.stdout.reconfigure(encoding="utf-8")
-            print(report, end="")
+        write_report(report, args.output)
         if args.evidence:
             with args.evidence.open("x", encoding="utf-8", newline="\n") as file:
                 json.dump(result, file, indent=2, ensure_ascii=False)

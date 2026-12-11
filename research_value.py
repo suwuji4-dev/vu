@@ -402,6 +402,12 @@ def link(label, url):
     return f"[{plain(label)}](<{encoded}>)"
 
 
+def case_source(label, ref):
+    if ref.startswith("https://"):
+        return link(label, ref)
+    return f"{plain(label)}（本地原件 {plain(ref)}）"
+
+
 def origin(row, line=None):
     ref = row["locator"]
     label = row["title"] + (f" 第 {line} 行" if line else "")
@@ -415,13 +421,8 @@ def origin(row, line=None):
 def describes_material(document, primary):
     if primary is None or document is primary:
         return True
-    if document["project"]:
-        return document["project"] == primary["project"]
-    if document["origin"] == primary["origin"] == "用户提供的本地材料":
-        source = PurePosixPath(primary["locator"].replace(chr(92), "/"))
-        directory = PurePosixPath(document["locator"].replace(chr(92), "/")).parent
-        return directory in source.parents
-    return False
+    return bool(document["project"] and document["project"] == primary["project"]
+                and document["version"] == primary["version"])
 
 
 def render(result):
@@ -432,6 +433,7 @@ def render(result):
     if not confidence and not topic_unspecified:
         observed = site = None
     primary = observed or next(iter(materials), None)
+    case_focus = cases[0] if cases and primary is None else None
     author = next((row for row in materials if row.get("author_note") and describes_material(row, primary)), None)
     headline = [f"# 代码价值研究｜{plain(topic)}", "", "## 发现了什么", ""]
     examples = author.get("examples", []) if author else []
@@ -464,11 +466,10 @@ def render(result):
         headline += [f"**找到一个可核查的做法。** {detail}看到了{meaning}。{example}{effect}。 "
                      f"{origin(observed, site['line'])}"]
     elif primary:
-        headline += [f"已取得 {origin(primary)}。这份材料已纳入研究，以下可以看到可追查的出处和候选。"
-                     "目前的证据只支持初步查阅。"]
+        headline += [f"**本次取得的材料。** {origin(primary)}。目前可初步查阅原件，"
+                     "与本问题的实际关联和使用效果待验证。"]
     elif cases:
-        headline += [f"从已研究的 **{plain(cases[0]['title'])}** 找到了可以继续查的原件和术语。"
-                     "本次报告尚无可供核对的新源码。"]
+        headline += [f"找到相关案例 **{plain(cases[0]['title'])}**。可从已有证据和关联原件继续查阅。"]
     elif result["suggestions"]:
         headline += ["目前有可继续使用的检索方案，尚无可供判断的新材料。"]
     else:
@@ -497,8 +498,12 @@ def render(result):
                         f"- 待研究代码。{observed_action(site)} {origin(observed, site['line'])}",
                         f"- 既有参照。{observed_action(ref_site)} {origin(ref, ref_site['line'])}", "",
                         "**实际效果仍未知。** 这些位置还需实跑才能比较能处理的输入、结果和代价。"]
-    if not quality[-1]:
-        quality += ["**未知。** 本次尚无同一用途下的独立运行对照，无法判断实际效果或相对优势。"]
+    if not quality[-1] and case_focus:
+        quality += [f"**{plain(case_focus['title'])}的已有证据。** {plain(case_focus['evidence'])} "
+                    f"{case_source(*case_focus['links'][0])}",
+                    f"**适用条件。** {plain(case_focus['boundary'])} 本次报告未重跑。"]
+    elif not quality[-1]:
+        quality = []
 
     strengths = ["", "## 好在哪？", ""]
     if observed:
@@ -508,16 +513,13 @@ def render(result):
             scope = f"在 {plain(item['scope'])} 中，" if item["scope"] else ""
             strengths.append(f"- **代码中已观察。** {scope}{label}。{observed_action(item)}{purpose}。 "
                              f"{origin(observed, item['line'])}")
+    elif case_focus:
+        strengths += [f"**案例做法。** {plain(case_focus['action'])} {case_source(*case_focus['links'][0])}"]
     else:
-        strengths.append("**待确认。** 目前可核对的是材料来源及可见内容，具体实现价值仍须看源码或实跑。")
-        if primary and primary.get("headings"):
-            heading = primary["headings"][0]
-            strengths.append(f"原作者的小节「{plain(heading['text'])}」可作为直接阅读入口。 "
-                             f"{origin(primary, heading['line'])}")
-    if cases:
-        case = cases[0]
-        strengths += ["", f"**已有参照能帮助查什么。** {plain(case['action'])} "
-                      "这项案例的原运行结论保留在深入阅读。"]
+        strengths = []
+    if not observed and primary and primary.get("headings"):
+        heading = primary["headings"][0]
+        headline += ["", f"原件小节「{plain(heading['text'])}」。 {origin(primary, heading['line'])}"]
 
     reuse = ["", "## 好的价值可以复用吗？", ""]
     if cases and shared:
@@ -529,11 +531,11 @@ def render(result):
     elif block:
         reuse += ["**候选试法。** 先用你自己的两份材料替换示例里的输入，检查输出是不是你要的结果。"
                   "本次只取得了作者用例，迁移效果仍未知。"]
-    elif cases:
-        reuse += [f"**候选。** {plain(cases[0]['possibility'])} "
+    elif case_focus:
+        reuse += [f"**候选。** {plain(case_focus['possibility'])} "
                   "这是既有研究提供的试法，本次尚未验证它能迁移到新材料。"]
     else:
-        reuse += ["**未知。** 当前尚缺少带实际调用及适用条件的可比材料。"]
+        reuse = []
 
     leads = [(row, lead) for row in materials for lead in row["leads"]]
     potential = ["", "## 还有哪些潜在价值？", ""]
@@ -545,16 +547,19 @@ def render(result):
     elif observed:
         potential += ["**待验证的下一步。** 检查该机制是否只出现在这一个位置。"
                       "可沿下方的源码及同类实现入口，看其他调用者是否采用不同做法。"]
-    elif result["suggestions"]:
-        potential += ["**待查。** 可从下方任一检索入口开始，选一份带源码及版本的材料重新运行。"]
+    elif primary is None and result.get("related_cases"):
+        related = result["related_cases"][0]
+        potential += [f"**{plain(related['kind'])}。** {plain(related['reason'])} "
+                      f"{case_source(related['title'], related['origin'][1])}"]
     else:
-        potential += ["**待查。** 可先提供原件的本地副本，或补一个愿意公开检索的主题。"]
+        potential = []
 
     evidence = ["", "## 深入阅读", "", "### 证据和范围", ""]
-    for row in materials + references:
+    for index, row in enumerate(materials + references):
         counts = "、".join(f"{MEANINGS[kind][0]} {count} 处" for kind, count in row["counts"].items())
         license_note = f"；仓库标记的许可 {plain(row['license'])}" if row["license"] else ""
-        evidence.append(f"- {origin(row)}。{plain(row['origin'])}，{plain(row['method'])}，"
+        scope = "本次材料" if index < len(materials) else "本次读到的既有源码参照"
+        evidence.append(f"- **{scope}。** {origin(row)}。{plain(row['origin'])}，{plain(row['method'])}，"
                         f"{row['lines']} 行；版本 {plain(row['version'])}{license_note}。"
                         + (f" {counts}。" if counts else ""))
         for symbol in row["symbols"][:4]:
@@ -565,13 +570,41 @@ def render(result):
             evidence.append(f"  - {plain(row['limit'])}。")
     for row, lead in leads[:6]:
         evidence.append(f"- {origin(row)} · {plain(lead['relation'])} · {link(lead['label'], lead['url'])}")
-    for case in cases:
-        evidence.append(f"- VU 案例 {plain(case['title'])}（{plain(case['id'])}）的既有记录。"
-                        f"{plain(case['evidence'])} 使用条件是 {plain(case['boundary'])} "
-                        f"{link(*case['links'][0])}")
     for issue in result["issues"]:
         evidence.append(f"- {plain(issue)}")
-    evidence += ["- 读取范围是选中的文本与文件。源文件及其依赖均未执行；尚无性能、正确率、用户使用或通用质量结论。"]
+    evidence += ["- 本次只读取选中的文本与文件。报告引用的已有实测见各自原件，本次未执行源码及依赖。"]
+    if cases:
+        evidence += ["", "### 已有案例及其历史证据", ""]
+    for case in cases:
+        match = result.get("case_matches", {}).get(case["id"], {})
+        phrases = "、".join(plain(phrase) for phrase in match.get("phrases", ()))
+        reason = match.get("via", "")
+        if phrases:
+            reason += f"「{phrases}」"
+        evidence.append(f"- **{plain(case['title'])}**（{plain(case['id'])}，{plain(case['version'])}）"
+                        f"{' · ' + reason if reason else ''}。"
+                        f"{plain(case['evidence'])} 使用条件是 {plain(case['boundary'])} "
+                        + " · ".join(case_source(*row) for row in case["links"]))
+        if case is not case_focus:
+            evidence.append(f"  - 该案例的复用线索。{plain(case['possibility'])}")
+    if result.get("query_routes"):
+        evidence += ["", "### 本地查询路径", ""]
+        for route in result["query_routes"]:
+            hits = []
+            for hit in route["hits"]:
+                fragments = "、".join(plain(word) for word in hit.get("fragments", ()))
+                hits.append(plain(hit["id"]) + (f"（字符片段 {fragments}）" if fragments else ""))
+            source = route.get("source")
+            provenance = f" · {plain(source)}" if source else ""
+            evidence.append(f"- 「{plain(route['query'])}」{provenance} · 权重 {route['weight']} · "
+                            + (" → ".join(hits) if hits else "无案例"))
+    if result.get("related_cases"):
+        evidence += ["", "### 近邻、演化与反例", ""]
+        for row in result["related_cases"]:
+            evidence.append(f"- **{plain(row['kind'])}** · {plain(row['from'])} → {plain(row['target'])}。"
+                            f"{plain(row['reason'])} {plain(row['version'])}。{plain(row['boundary'])} "
+                            f"{case_source(row['title'], row['origin'][1])} · "
+                            f"{case_source('关系依据', row['ref'])}")
     evidence += ["", "### 检索建议", ""]
     for row in result["suggestions"]:
         evidence.append(f"- **{plain(row['platform'])}**。{plain(row['purpose'])}"
@@ -580,8 +613,9 @@ def render(result):
     if result["searches"]:
         evidence += ["", "### 在线候选与复现路径", ""]
         for search in result["searches"]:
+            provenance = f" · {plain(search['source'])}" if search.get("source") else ""
             evidence.append(f"- {link(search['kind'] + ' ' + search['query'], search['url'])}"
-                            + (" · 平台注明结果可能不全。" if search.get("incomplete") else "。"))
+                            + provenance + (" · 平台注明结果可能不全。" if search.get("incomplete") else "。"))
             for item in search["results"]:
                 text = plain(item["description"])
                 evidence.append(f"  - {link(item['name'], item['url'])}"

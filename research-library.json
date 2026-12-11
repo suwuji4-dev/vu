@@ -1,0 +1,1051 @@
+[
+  {
+    "id": "icepool",
+    "title": "Icepool · 精确骰池分布",
+    "kind": "游戏数值",
+    "version": "AIIDE 2022 论文及作者代码",
+    "action": "把骰池统计量作为递推过程，按等价分支合并权重，在整数上算出精确的概率。",
+    "evidence": "作者论文提供取最高若干枚、套组等示例与测量。项目文档支持输出精确分数。",
+    "boundary": "状态能否有效合并取决于统计量。规则还依赖骰子身份、入盘费用或玩家决策时，需保留相应状态。",
+    "possibility": "先核算迟一轮才出现的可兑现骰面，再用正式结算评估收益。",
+    "research_terms": [
+      {
+        "use": "枚举下一轮骰面、骰池概率、精确概率、掉落分布、取最高骰、dice pool probabilities",
+        "term": "dice pool",
+        "ref": "https://github.com/HighDiceRoller/icepool"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://github.com/HighDiceRoller/icepool"
+      ],
+      [
+        "AIIDE 论文",
+        "https://ojs.aaai.org/index.php/AIIDE/article/view/21971"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "anydice-explode",
+        "kind": "近邻对照",
+        "reason": "精确分数与浏览器表达式各有用途，爆骰问题还得先决定截断怎样影响尾部。",
+        "ref": "https://github.com/HighDiceRoller/icepool"
+      }
+    ]
+  },
+  {
+    "id": "anydice-explode",
+    "title": "AnyDice · 用表达式探索骰子分布",
+    "kind": "游戏数值",
+    "version": "官方语言文档和 explode 函数原件",
+    "action": "在浏览器写骰子表达式，直接查看离散概率及图表。",
+    "evidence": "官方例子给出了爆骰深度的可配置上限，默认最多再掷两次。",
+    "boundary": "深度截断会改变尾部概率。简单分布可以直接探索，重放具体游戏还需要实际状态及命令。",
+    "possibility": "把低频尾部设成单独观察对象，再决定求精确分布还是有界估计。",
+    "research_terms": [
+      {
+        "use": "爆骰上限、骰子分布、概率图、爆骰尾部",
+        "term": "explode dice",
+        "ref": "https://www.anydice.com/docs/function-library/explode/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://www.anydice.com/docs/function-library/explode/"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "icepool",
+        "kind": "近邻对照",
+        "reason": "要处理更大的骰池、保留精确分数或从 Python 重复计算，可从 Icepool 的状态递推查起。",
+        "ref": "https://www.anydice.com/docs/function-library/explode/"
+      }
+    ]
+  },
+  {
+    "id": "cataclysm-eoc",
+    "title": "Cataclysm: DDA · 条件与效果的内容表达",
+    "kind": "规则引擎",
+    "version": "官方 Effect On Condition 文档",
+    "action": "以数据组合条件与效果，可由事件触发、延时或重复调度。",
+    "evidence": "文档给出局部与全局队列、变量作用域及时间字段。",
+    "boundary": "作者文档提醒类型及调用上下文限制。引入脚本化组合后仍需追踪具体效果和触发来源。",
+    "possibility": "从真实组合中选一个跨回合效果，看规则作者能否只改数据并复盘触发链。",
+    "research_terms": [
+      {
+        "use": "数据驱动战斗、效果组合、规则组合、条件效果、事件触发、内容作者",
+        "term": "effect on condition",
+        "ref": "https://docs.cataclysmdda.org/JSON/EFFECT_ON_CONDITION.html"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://docs.cataclysmdda.org/JSON/EFFECT_ON_CONDITION.html"
+      ]
+    ]
+  },
+  {
+    "id": "boardgameio-random",
+    "title": "boardgame.io · 随机状态随局面推进",
+    "kind": "游戏复演",
+    "version": "上游 main 随机插件源码及 API 文档",
+    "action": "每次调用恢复 PRNG 状态并推进，随机状态作为插件数据交还框架。",
+    "evidence": "从上游源码看到了种子、PRNG 状态与骰子调用。",
+    "boundary": "顺序取样的复演依赖调用序列。分支增添随机调用时，同种子仍可能让后续抽样错位。",
+    "possibility": "相同命令复演可以使用流状态，规则对照可另用有稳定语义的事件地址。",
+    "research_terms": [
+      {
+        "use": "命令复演、回放随机状态、可重放随机、同种子复演、状态随局面",
+        "term": "seeded replay",
+        "ref": "https://github.com/boardgameio/boardgame.io/blob/main/src/plugins/random/random.ts"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://github.com/boardgameio/boardgame.io/blob/main/src/plugins/random/random.ts"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "random123",
+        "kind": "评价反例",
+        "reason": "同一命令可重放并不保证不同规则分支下随机样本仍对齐，按事件地址分配是另一种契约。",
+        "ref": "https://github.com/boardgameio/boardgame.io/blob/main/src/plugins/random/random.ts"
+      }
+    ]
+  },
+  {
+    "id": "wavefunctioncollapse",
+    "title": "WaveFunctionCollapse · 从样本生成相邻布局",
+    "kind": "地图生成",
+    "version": "作者仓库与原始 README",
+    "action": "从样本学到局部相邻约束，交替观察与传播得到新的瓷砖或像素布局。",
+    "evidence": "作者说明传播可能产生矛盾，列出了局部约束及无法完成时的状态。",
+    "boundary": "局部邻接可成立却仍无法通关。地图全局路径和进度条件需要独立检查。",
+    "possibility": "先用邻接生成房间候选，再让游戏自己的可达性规则验收。",
+    "research_terms": [
+      {
+        "use": "地图生成、邻接约束、局部布局、程序化房间、tile map generation",
+        "term": "WaveFunctionCollapse",
+        "ref": "https://github.com/mxgmn/WaveFunctionCollapse"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://github.com/mxgmn/WaveFunctionCollapse"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "bowtie",
+        "kind": "互补方法",
+        "reason": "局部邻接通过之后还要验证全局路径，先划清格式、生成约束和领域验收各自能发现什么。",
+        "ref": "https://github.com/mxgmn/WaveFunctionCollapse"
+      }
+    ]
+  },
+  {
+    "id": "leveldb-current",
+    "title": "LevelDB · CURRENT 指向已发布清单",
+    "kind": "持久化",
+    "version": "LevelDB 1.23 固定源码",
+    "action": "更新清单之后发布 CURRENT，让后续读者从权威指针找到当前版本。",
+    "evidence": "BUILD-002 核对固定源码的清单与指针写入路径，未在本轮执行 LevelDB。",
+    "boundary": "多文件状态适合显式发布指针。原子命名、进程退出与断电保证依赖各自平台和写入序列。",
+    "possibility": "遇到由若干产物组成的研究提交，借用发布入口，保留可读取但尚未提交的候选。",
+    "research_terms": [
+      {
+        "use": "发布指针、提交清单、写完未提交、主档发布、manifest pointer",
+        "term": "CURRENT manifest",
+        "ref": "https://github.com/google/leveldb/blob/1.23/db/filename.cc"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://github.com/google/leveldb/blob/1.23/db/filename.cc"
+      ],
+      [
+        "文件组织",
+        "https://github.com/google/leveldb/blob/1.23/doc/impl.md"
+      ],
+      [
+        "清单切换",
+        "https://github.com/google/leveldb/blob/1.23/db/version_set.cc"
+      ]
+    ]
+  },
+  {
+    "id": "bowtie",
+    "title": "Bowtie · 让同一材料经过多个验证器",
+    "kind": "计算比较",
+    "version": "Bowtie 文档及公开 JSON Schema 报告",
+    "action": "把同一模式和实例送给多个实现，并按标准测试预期整理差异。",
+    "evidence": "项目维护了按测试及实现查看差异的报告。VU-CODE-RESEARCH-002 的相关本地研究另验证了正式地图数据的可表达范围。",
+    "boundary": "规范一致的验证器也无法代替游戏领域合同。运行全部实现需要容器与版本管理。",
+    "possibility": "可直接借用跨实现回执组织方式，保留每个实例的预期与原始输出。",
+    "research_terms": [
+      {
+        "use": "验证器差异、跨实现对照、标准测试套件、地图数据校验、JSON Schema comparison",
+        "term": "JSON Schema Test Suite",
+        "ref": "https://docs.bowtie.report/en/latest/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://docs.bowtie.report/en/latest/"
+      ]
+    ]
+  },
+  {
+    "id": "hypothesis-stateful",
+    "title": "Hypothesis · 缩小失败的动作序列",
+    "kind": "找反例",
+    "version": "Hypothesis Stateful tests 官方文档",
+    "action": "把动作和可比较的性质交给状态机测试，生成动作序列并尝试缩小失败案例。",
+    "evidence": "VU 现行 Python compare 已复用 Hypothesis 对文本差异缩例。上游状态机是相关独立入口。",
+    "boundary": "测试取决于动作生成和契约。样本无反例不能证明性质恒真，VU compare 当前只覆盖文本函数。",
+    "possibility": "以可执行的参考模型对照实验记录或游戏状态，并保留可复播的最短实测轨迹。",
+    "research_terms": [
+      {
+        "use": "动作序列反例、缩小反例、性质测试、状态机测试、model based testing",
+        "term": "RuleBasedStateMachine",
+        "ref": "https://hypothesis.readthedocs.io/en/latest/stateful.html"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://hypothesis.readthedocs.io/en/latest/stateful.html"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "griffe-interfaces",
+        "kind": "互补方法",
+        "reason": "缩例能证明给定输入上的行为差别，公开接口检查能优先找到另一些迁移风险。",
+        "ref": "https://hypothesis.readthedocs.io/en/latest/stateful.html"
+      }
+    ]
+  },
+  {
+    "id": "griffe-interfaces",
+    "title": "Griffe · 版本之间的公开声明变更",
+    "kind": "程序理解",
+    "version": "Griffe 用户文档与 VU RESEARCH-003",
+    "action": "从 Python 代码取出签名及文档等公开接口信息，并对比版本快照。",
+    "evidence": "VU 既有 HTTPX 跨版本试验检出两个参数移除，现行 compare 使用接口与说明辅助判别。",
+    "boundary": "语法与公开声明差异不能推断完整行为、性能、替代调用迁移代价。",
+    "possibility": "先检测可见契约差异，再以捕获输出或少量真实调用检验行为。",
+    "research_terms": [
+      {
+        "use": "接口破坏、参数移除、公开声明、签名变更、API breakage",
+        "term": "Griffe API checks",
+        "ref": "https://mkdocstrings.github.io/griffe/guide/users/checking/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://mkdocstrings.github.io/griffe/guide/users/checking/"
+      ]
+    ]
+  },
+  {
+    "id": "sokrates-history",
+    "title": "Sokrates · 从组件与共同变化读代码库",
+    "kind": "程序理解",
+    "version": "项目分析方法及 VU RESEARCH-003",
+    "action": "对源码、依赖、重复和文件变化历史构建可追的视图，辅助选择要读的原件。",
+    "evidence": "项目原件提供逻辑分解、关注面和变化关系，VU 已核对实际产物。",
+    "boundary": "一起修改可能是同一次批量改动。结合仓库历史才能判断关系含义。",
+    "possibility": "先沿共同变化找近邻，回到相关提交核对它们是否同因。",
+    "research_terms": [
+      {
+        "use": "共同修改、代码历史、变更热点、组件依赖、change coupling",
+        "term": "change history",
+        "ref": "https://www.sokrates.dev/book/processing"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://www.sokrates.dev/book/processing"
+      ]
+    ]
+  },
+  {
+    "id": "facer",
+    "title": "FACER · 沿 API 使用寻找下一件有用代码",
+    "kind": "关系发现",
+    "version": "Abid 等 FACER 论文",
+    "action": "以已打开的方法为起点，利用 API 使用相似与上下文找到下一组代码实例。",
+    "evidence": "论文给出推荐过程和实验。VU 本轮引用研究原件，未复跑其推荐器。",
+    "boundary": "API 相似只支持推荐。相似调用可能属于不同的任务、协议阶段或故障条件。",
+    "possibility": "将来源关系用作下一跳，打开代码后核对实际用途与上下文。",
+    "research_terms": [
+      {
+        "use": "使用相同接口、找到可复用代码、沿调用找近邻、API usage recommender",
+        "term": "FACER",
+        "ref": "https://shamsa-abid.github.io/publication/pub_facer_emse/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://shamsa-abid.github.io/publication/pub_facer_emse/"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "sokrates-history",
+        "kind": "互补方法",
+        "reason": "API 使用近似找实现近邻，共同变化关系找维护近邻，二者都需要回看具体调用和变更。",
+        "ref": "https://shamsa-abid.github.io/publication/pub_facer_emse/"
+      }
+    ]
+  },
+  {
+    "id": "openalex-relations",
+    "title": "OpenAlex · 沿真实引文找到研究近邻",
+    "kind": "关系发现",
+    "version": "OpenAlex Works 文档与 VU CODE-RESEARCH-002",
+    "action": "从论文出发跟进引用、被引和上游标出的相关作品。",
+    "evidence": "VU 既有研究沿引文及后续路径找到资料，并复算固定 RDF 上的两跳关系。",
+    "boundary": "主题相似与引用的含义不同。引用有时是在反驳，也会漏掉代码实现和实践记录。",
+    "possibility": "把引用和相关候选附上各自出处，让读者自己决定哪一跳有用。",
+    "research_terms": [
+      {
+        "use": "引文关系、论文近邻、参考文献追溯、研究脉络、citation graph",
+        "term": "referenced_works",
+        "ref": "https://help.openalex.org/data/works/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://help.openalex.org/data/works/"
+      ]
+    ]
+  },
+  {
+    "id": "lilo",
+    "title": "LILO · 从程序集合提炼可解释的抽象",
+    "kind": "程序合成",
+    "version": "LILO 论文 2310.19791",
+    "action": "将程序合成、Stitch 符号抽取与模型的命名和说明能力组合起来。",
+    "evidence": "论文在指定任务域对比 DreamCoder 等，报告了可解释库与任务结果。",
+    "boundary": "训练任务与可表示的程序语言会决定抽象能否迁移，作者结果未在本轮复跑。",
+    "possibility": "让一组实际机制先在同一表达范围内出现重复，再检查共享抽象是否减少作者负担。",
+    "research_terms": [
+      {
+        "use": "提炼共用抽象、程序片段复用、从样例提炼库、library learning",
+        "term": "Stitch library learning",
+        "ref": "https://arxiv.org/abs/2310.19791"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://arxiv.org/abs/2310.19791"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "dreamcoder",
+        "kind": "演化对照",
+        "reason": "LILO 的论文把 DreamCoder 用作基线，比较库学习后能解哪些任务，并加入程序库文档生成。",
+        "ref": "https://arxiv.org/abs/2310.19791"
+      }
+    ]
+  },
+  {
+    "id": "dreamcoder",
+    "title": "DreamCoder · 学习可以反复调用的程序部件",
+    "kind": "程序合成",
+    "version": "DreamCoder 论文 2006.08381",
+    "action": "交替求解任务并从已找到的程序归纳抽象，再使用新库处理后续问题。",
+    "evidence": "论文提供多个任务域的实验与抽象原件。",
+    "boundary": "已有领域原语和训练任务定义了探索的空间，新抽象的维护价值仍需应用检验。",
+    "possibility": "按实际创作任务判断提炼出来的构件能否让后续作品更容易变化。",
+    "research_terms": [
+      {
+        "use": "程序库学习、可组合部件、学习可复用程序、program library induction",
+        "term": "DreamCoder",
+        "ref": "https://arxiv.org/abs/2006.08381"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://arxiv.org/abs/2006.08381"
+      ]
+    ]
+  },
+  {
+    "id": "difftastic",
+    "title": "Difftastic · 按语法变化读差异",
+    "kind": "版本比较",
+    "version": "上游手册及命令文档",
+    "action": "在支持的语言里按语法结构组织差异，不支持时用逐行比较。",
+    "evidence": "手册提供因换行与布局而区别于逐行 diff 的实例。",
+    "boundary": "适合读源码差异。跨提交配对、程序语义与行为领会仍需其他证据。",
+    "possibility": "先用 Git 确定哪对提交相关，再用结构差异看函数、参数或表达式的变化。",
+    "research_terms": [
+      {
+        "use": "结构差异、格式改动太多、语法差异、阅读大段重排、syntactic diff",
+        "term": "Difftastic",
+        "ref": "https://difftastic.wilfred.me.uk/introduction"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://difftastic.wilfred.me.uk/introduction"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "range-diff",
+        "kind": "互补方法",
+        "reason": "结构差异关注单对输入，补丁系列的配对需先重新找回对应提交。",
+        "ref": "https://difftastic.wilfred.me.uk/introduction"
+      }
+    ]
+  },
+  {
+    "id": "dicey-dungeons-jester",
+    "title": "Dicey Dungeons Jester · 常用动作怎样变得无需选择",
+    "kind": "游戏设计演化",
+    "version": "作者 2019 年 Jester 设计日记与 VU 评价研究",
+    "action": "正式设计把弃掉配对快速过牌，以及条件性 Snap 免费打出都作为不同状态下的行动。",
+    "evidence": "作者记录了配对产骰后重复过牌的早期方案，也记录了自动免费打出时几乎总该照做的改法。",
+    "boundary": "设计日记支持这些演化原因。实战选择频率、全局平衡还需要版本一致的局面和真实玩家记录。",
+    "possibility": "同伤害两种方案也可能给出不同的后续合法行动，比较继续出牌的分支。",
+    "research_terms": [
+      {
+        "use": "无脑过牌、策略变平、次优机制、结算后能做什么、收益相同后续不同",
+        "term": "Jester Snap",
+        "ref": "https://distractionware.com/blog/2019/02/design-diary-the-jester/"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://distractionware.com/blog/2019/02/design-diary-the-jester/"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "open-spiel-state",
+        "kind": "评价迁移",
+        "reason": "从比较即时收益转为比较后继合法行动，可以借用状态分支，但选择是否有趣仍需实际体验。",
+        "ref": "https://distractionware.com/blog/2019/02/design-diary-the-jester/"
+      }
+    ]
+  },
+  {
+    "id": "pyan3",
+    "title": "Pyan3 · 从入口沿静态调用找实现",
+    "kind": "程序理解",
+    "version": "PyPI 2.9.0 · 提交 8e8bd90646de039696b91fdf2d970e02fe8d1f62",
+    "action": "以静态关系提取 Python 代码的定义和使用边，帮助定位命令入口和下游实现。",
+    "evidence": "BUILD-005 将 Pyan3 用于 VU 的公开基线，找出研究命令读材料、观测和渲染的关系。",
+    "boundary": "调用图是静态近似，同名符号需核对，输出也无法证明分支走过或数据实际影响报告。",
+    "possibility": "先缩小源码阅读范围，再用正式 CLI 对照输入、输出与证据。",
+    "research_terms": [
+      {
+        "term": "Pyan3",
+        "ref": "https://github.com/Technologicat/pyan/tree/8e8bd90646de039696b91fdf2d970e02fe8d1f62",
+        "use": "从命令入口找实现、静态调用图、沿调用找报告生成、reads supplied files, trace report generation, static call graph"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://github.com/Technologicat/pyan/tree/8e8bd90646de039696b91fdf2d970e02fe8d1f62"
+      ],
+      [
+        "PyPI 版本",
+        "https://pypi.org/project/pyan3/2.9.0/"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "griffe-interfaces",
+        "kind": "互补方法",
+        "reason": "调用图可以指向要看的入口，签名差异再回答版本间是否改变公开契约。",
+        "ref": "https://mkdocstrings.github.io/griffe/guide/users/checking/"
+      }
+    ]
+  },
+  {
+    "id": "find-skills",
+    "title": "find-skills · 先找已有可调用能力",
+    "kind": "能力发现",
+    "version": "Vercel Skills 原件与本地 COLLAB-001 查询回执",
+    "action": "将待解决的问题改成可检索的能力词，到目录找已有技能及标识，再回到原件看输入输出。",
+    "evidence": "COLLAB-001 三类查询保留公开端点原始返回，包含性质测试及问题追问相关条目。",
+    "boundary": "目录命中反映介绍和索引覆盖。安装量、名称和排序都需要进一步核对能否解决当前任务。",
+    "possibility": "在决定写一个新工具前先找能直接调用的成熟实现，再用自己的材料验收。",
+    "research_terms": [
+      {
+        "term": "find-skills",
+        "ref": "https://skills.sh/vercel-labs/skills/find-skills",
+        "use": "找现成能力、已有工具可调用、发现外部能力、skill discovery"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://skills.sh/vercel-labs/skills/find-skills"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "grill-me",
+        "kind": "互补方法",
+        "reason": "遇到能力查询太宽泛时，可先追问目标与待解决条件，再用明确术语找到相应工具。",
+        "ref": "https://skills.sh/mattpocock/skills/grill-me"
+      }
+    ]
+  },
+  {
+    "id": "grill-me",
+    "title": "grill-me · 沿依赖追问未决设计",
+    "kind": "假设发现",
+    "version": "Matt Pocock 技能原件",
+    "action": "沿决策树逐项追问设计，能从代码库得到答案的内容先查实际材料。",
+    "evidence": "原件证明有可直接使用的追问顺序。对设计质量与节省往返的效果未做本轮对照。",
+    "boundary": "回答可以凝聚设计，但决策依赖仍需验证。没有明确目标时先确定讨论对象。",
+    "possibility": "用在设计中还有相互依赖的未知项时，记录哪个答案会改变进入实现的路径。",
+    "research_terms": [
+      {
+        "term": "grill-me",
+        "ref": "https://skills.sh/mattpocock/skills/grill-me",
+        "use": "找设计隐含假设、逐个追问、决策依赖、假设发现、design interview"
+      }
+    ],
+    "links": [
+      [
+        "原件",
+        "https://skills.sh/mattpocock/skills/grill-me"
+      ]
+    ]
+  },
+  {
+    "id": "ripgrep-pcre2",
+    "title": "ripgrep · 从拒绝新语法到可选引擎",
+    "kind": "检索演化",
+    "version": "2016 工单 → 0.10.0 → 15.2.0 / PCRE2 10.48",
+    "action": "保留 Rust regex 的默认路径，让需要 look-around 与 backreference 的任务显式选择 PCRE2。",
+    "evidence": "2016 议题记录真实需求、被拒绝和管道替代。2018 合并可选引擎。BUILD-005 在现代版本核对默认拒绝及 PCRE2 匹配。",
+    "boundary": "结果取决于构建、引擎和版本，当前本机测试覆盖小样本功能。默认引擎的代价取舍源自项目说明。",
+    "possibility": "记录代码检索的真实入口与查询实际经过的引擎，再判断能力有没有保留。",
+    "research_terms": [
+      {
+        "use": "查找重复单词、正则引擎、默认正则失败、前后查找语法、Unicode 正则、lookaround and backreferences",
+        "term": "PCRE2",
+        "ref": "https://github.com/BurntSushi/ripgrep/pull/1017"
+      }
+    ],
+    "links": [
+      [
+        "原始议题",
+        "https://github.com/BurntSushi/ripgrep/issues/188"
+      ],
+      [
+        "实现变更",
+        "https://github.com/BurntSushi/ripgrep/pull/1017"
+      ],
+      [
+        "发布记录",
+        "https://github.com/BurntSushi/ripgrep/blob/0.10.0/CHANGELOG.md"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "vscode-search-engines",
+        "kind": "评价反例",
+        "reason": "底层库支持一种模式，编辑器的另一输入入口仍可能使用不同语义。实测到 PCRE2 与 ECMAScript 对同一日语样本的匹配差异。",
+        "ref": "https://github.com/microsoft/vscode/wiki/Search-Issues#notes-on-regular-expression-support"
+      }
+    ]
+  },
+  {
+    "id": "vscode-search-engines",
+    "title": "VS Code · 工作区与打开文件的搜索引擎",
+    "kind": "检索入口",
+    "version": "官方 Search Issues 说明及本地组件对照",
+    "action": "工作区与已打开文件走不同路径，症状可随文件打开状态和下一步替换而改变。",
+    "evidence": "官方列出 ripgrep 与 JavaScript 正则的路径差异。BUILD-005 在组件层检查了 Unicode 重复词，PCRE2 命中，Node.js 的 JavaScript 正则未命中。",
+    "boundary": "组件结果不能代替真实 VS Code 界面验收。配置、依赖版本和模式会影响结果。",
+    "possibility": "用同一输入分别走工作区、单文件和替换的真实入口，核对命中身份。",
+    "research_terms": [
+      {
+        "use": "打开文件搜不到、工作区搜索、编辑器搜索不一致、真实入口一致性、workspace search and open files",
+        "term": "regex search engines",
+        "ref": "https://github.com/microsoft/vscode/wiki/Search-Issues#notes-on-regular-expression-support"
+      }
+    ],
+    "links": [
+      [
+        "维护者说明",
+        "https://github.com/microsoft/vscode/wiki/Search-Issues#notes-on-regular-expression-support"
+      ]
+    ]
+  },
+  {
+    "id": "qmd",
+    "title": "QMD · 独立检索路径与结果融合",
+    "kind": "本地发现",
+    "version": "QMD 2.9.0 · 335195b753096a232a6a0171ec9c1e11f0d51719 · MIT",
+    "action": "保留原问题，分别执行词面、语义和假想文档路线，用列表位置合并候选，再按需重排。",
+    "evidence": "VU BUILD-006 在线发现此仓库。用固定源码中的上游融合函数对 VU 已录的词面名次执行，与 VU 采用的基础融合在该批路径的候选次序一致。",
+    "boundary": "实测只运行上游融合函数。不同后端的召回率、重排价值和本地模型开销未在本机对比。",
+    "possibility": "为同一任务保留逐路命中及空结果，读者可以查出新候选由哪一种提问引入。",
+    "research_terms": [
+      {
+        "use": "多路查询、独立改写、合并名次、保留搜索路径、query variants and rank fusion",
+        "term": "reciprocal rank fusion",
+        "ref": "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/src/store.ts#L5617-L5658"
+      }
+    ],
+    "links": [
+      [
+        "固定 README",
+        "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/README.md"
+      ],
+      [
+        "固定实现",
+        "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/src/store.ts#L5617-L5658"
+      ],
+      [
+        "许可",
+        "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/LICENSE"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "实际用法",
+        "target": "rrf",
+        "reason": "先分别取名次，后融合。能够核对候选由哪条路线提供。",
+        "ref": "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/src/store.ts#L6948-L6954"
+      },
+      {
+        "kind": "互补方法",
+        "target": "hyde",
+        "reason": "QMD 把假想文档送往向量检索。从这个分支可追到 HyDE 原方法，再判断值得测试的词汇鸿沟。",
+        "ref": "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/README.md#L7-L22"
+      },
+      {
+        "kind": "演化对照",
+        "target": "qmd-reranking-cost",
+        "reason": "用户曾以 CPU 交互负担为理由提出跳过重排。固定版本的 MCP 已允许只跑融合。",
+        "ref": "https://github.com/tobi/qmd/issues/264"
+      }
+    ]
+  },
+  {
+    "id": "rrf",
+    "title": "RRF · 用独立列表的位置重新考虑候选",
+    "kind": "排序融合",
+    "version": "Cormack、Clarke、Büttcher · SIGIR 2009",
+    "action": "把各列表内名次的倒数贡献相加，从不同得分范围的检索器合出候选。",
+    "evidence": "原论文用 TREC 和 LETOR 评估。BUILD-006 用当前真实 VU 查询保留了各路结果、空结果和选择来源。",
+    "boundary": "两个重复或近似列表都可能提高同一误命中的得分，名次融合无法恢复所有路线均漏掉的记录。",
+    "possibility": "把重复输入去重，保留空列表和来源之后再判断是匹配、改写还是融合带来结果。",
+    "research_terms": [
+      {
+        "use": "合并不同排名、融合搜索结果、倒数排名融合、rank aggregation",
+        "term": "reciprocal rank fusion",
+        "ref": "https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf"
+      }
+    ],
+    "links": [
+      [
+        "论文原件",
+        "https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "hyde",
+    "title": "HyDE · 用假想答案寻找真实材料",
+    "kind": "语义检索",
+    "version": "Gao 等 · ACL 2023",
+    "action": "生成一份假想相关文档，通过其向量在真实语料中查找近邻。",
+    "evidence": "论文在若干零样本检索任务上报告结果。固定 QMD 文档把 HyDE 路由接入向量检索。VU 本轮只复核来源。",
+    "boundary": "假想文档可能含虚构内容，检索输出需要回到真实文档核查。不同领域和模型决定线索是否有效。",
+    "possibility": "在词面路线都落空且有实际语料时，测试由假想材料找到的原件能否改变判断。",
+    "research_terms": [
+      {
+        "use": "缺专业词怎么检索、假想答案检索、假想文档、hypothetical document embeddings",
+        "term": "HyDE",
+        "ref": "https://aclanthology.org/2023.acl-long.99/"
+      }
+    ],
+    "links": [
+      [
+        "论文原件",
+        "https://aclanthology.org/2023.acl-long.99/"
+      ],
+      [
+        "实现仓库",
+        "https://github.com/texttron/hyde"
+      ]
+    ]
+  },
+  {
+    "id": "qmd-reranking-cost",
+    "title": "QMD · CPU 用户提出跳过重排",
+    "kind": "使用取舍",
+    "version": "2026 工单 #264 与 v2.9.0 文档",
+    "action": "保留词面和向量融合，调用侧选择是否为进一步重排支付代价。",
+    "evidence": "工单作者在一台 CPU 主机上报告重排显著增加特定查询延迟。工单关闭为 not planned，后取的固定版本 MCP 参数支持 rerank=false。",
+    "boundary": "数字来自报告者工作负载。两个原件不证明工单导致了后来的接口，本轮没有复跑延迟。",
+    "possibility": "在实际读者只需少量候选时，先量出候选形成与重排各自带来的收益和时间。",
+    "research_terms": [
+      {
+        "use": "CPU 检索耗时、跳过重排、重排延迟、no rerank on cpu",
+        "term": "rerank",
+        "ref": "https://github.com/tobi/qmd/issues/264"
+      }
+    ],
+    "links": [
+      [
+        "用户工单",
+        "https://github.com/tobi/qmd/issues/264"
+      ],
+      [
+        "固定版本 MCP 参数",
+        "https://github.com/tobi/qmd/blob/335195b753096a232a6a0171ec9c1e11f0d51719/README.md#L172-L180"
+      ]
+    ]
+  },
+  {
+    "id": "pettingzoo-aec",
+    "title": "PettingZoo AEC · 每次行动前重读合法性",
+    "kind": "游戏决策",
+    "version": "AEC 官方 API 文档",
+    "action": "每次行动前读取轮到的角色、观察、结果和结束状态；部分环境可通过掩码描述合法动作。",
+    "evidence": "文档原例包含棋类动作掩码，并列出 Classic 与 OpenSpiel 适配环境在观测字段上的差异。本轮仅核对文档。",
+    "boundary": "动作掩码在 AEC 是可选接口。它提供每个局面的合法候选，规则结算、选择质量和分支完整性仍需游戏负责。",
+    "possibility": "设计战斗对照时，将当前可行动作、实际采用动作及下一角色获知的状态保留到同一轨迹。",
+    "research_terms": [
+      {
+        "use": "行动掩码、当前能选哪些动作、逐步交替行动、action mask",
+        "term": "PettingZoo AEC",
+        "ref": "https://pettingzoo.farama.org/api/aec/#action-masking"
+      }
+    ],
+    "links": [
+      [
+        "官方接口与 OpenSpiel 对照",
+        "https://pettingzoo.farama.org/api/aec/#action-masking"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "真实近邻",
+        "target": "open-spiel-state",
+        "reason": "官方文档引用 OpenSpiel 适配器。两者都能描述当前合法动作，接口所承担的上下文不同。",
+        "ref": "https://pettingzoo.farama.org/api/aec/#action-masking"
+      }
+    ]
+  },
+  {
+    "id": "repository-expansion-drift",
+    "title": "GitHub 仓库检索 · 术语扩展返回无关项目",
+    "kind": "发现失败",
+    "version": "VU BUILD-006 两次真实 GitHub 查询回执",
+    "action": "分别保留原问题和术语扩展的返回，采信扩展候选前在抽样说明中核验关键词。",
+    "evidence": "扩展 FACER 的实际查询返回人脸识别项目。修订后的 VU 拒绝该候选正文，但原始列表替补仍是泛数据科学目录。",
+    "boundary": "关键词出现只印证词面线索。关系与实际任务相关性需要检视，首次命中也可能因搜索索引或版本变化而改变。",
+    "possibility": "将候选未印证扩展词和原始查询仍偏题分别记下，并用其他方法继续找实际 API 使用关系。",
+    "research_terms": [
+      {
+        "use": "扩展偏题、扩展误命中、结果看起来相似但主题不同、query expansion drift",
+        "term": "查询扩展偏移",
+        "ref": "https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories"
+      }
+    ],
+    "links": [
+      [
+        "查询接口说明",
+        "https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories"
+      ],
+      [
+        "该术语原意",
+        "https://shamsa-abid.github.io/publication/pub_facer_emse/"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "评价反例",
+        "target": "facer",
+        "reason": "沿真实 API 使用关系推荐依赖方法和上下文。通用仓库索引里查名称，只提供了更弱的发现线索。",
+        "ref": "https://shamsa-abid.github.io/publication/pub_facer_emse/"
+      }
+    ]
+  },
+  {
+    "id": "divergent-search-collection",
+    "title": "Divergence and Quality Diversity · 发散搜索的实现路径",
+    "kind": "研究导航",
+    "version": "Daniele Gravina 目录 · 9671af5e8a6b363a87448da88df379bd8176ca24",
+    "action": "按不同探索机制整理原论文、代码和可继续查的实现。",
+    "evidence": "BUILD-007 的公开 VU 查询拿到固定 README，找到 Go-Explore、Minimal Criterion Coevolution 和若干质量多样性实现。",
+    "boundary": "目录说明哪些作品有关系并能打开。目录收录本身不提供复现实验或质量判断。",
+    "possibility": "从同一导航入口走两条机制不同的分支，回原论文判断哪条能解决实际卡点。",
+    "research_terms": [
+      {
+        "use": "发散搜索思路、探索机制比较、创意空间探索、quality diversity exploration",
+        "term": "divergent search",
+        "ref": "https://github.com/DanieleGravina/divergence-and-quality-diversity/blob/9671af5e8a6b363a87448da88df379bd8176ca24/README.md"
+      }
+    ],
+    "links": [
+      [
+        "固定目录",
+        "https://github.com/DanieleGravina/divergence-and-quality-diversity/blob/9671af5e8a6b363a87448da88df379bd8176ca24/README.md"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "原件链接",
+        "target": "go-explore",
+        "reason": "目录的 Go-Explore 条目直接链接到游戏探索实现。它提供状态回访的思路。",
+        "ref": "https://github.com/DanieleGravina/divergence-and-quality-diversity/blob/9671af5e8a6b363a87448da88df379bd8176ca24/README.md#go-explore"
+      },
+      {
+        "kind": "原件链接",
+        "target": "quality-diversity-surprise",
+        "reason": "同一目录还指向基于预测偏差的探索。它提供另一种形成新问题的依据。",
+        "ref": "https://github.com/DanieleGravina/divergence-and-quality-diversity/blob/9671af5e8a6b363a87448da88df379bd8176ca24/README.md#quality-diversity-through-surprise"
+      }
+    ]
+  },
+  {
+    "id": "go-explore",
+    "title": "Go-Explore · 先回到可再利用的探索状态",
+    "kind": "游戏探索与状态回访",
+    "version": "Ecoffet 等 · First Return, Then Explore；固定仓库 702fb9c",
+    "action": "把能回到的状态和路径存入档案，先可靠回到选定状态，再试新方向。原项目还提供策略返回与确定性探索后稳健化的实现。",
+    "evidence": "作者研究在稀疏奖励的游戏与机器人设定报告探索结果。BUILD-007 读取固定仓库和论文，将可回到的中间状态迁移为旧研究回执的回查入口。",
+    "boundary": "本轮未运行训练。能否回到状态、状态压缩是否遗漏关键差异及训练成本取决于原任务。回查 VU 的报告依据是数据复用。",
+    "possibility": "历史判断不清或候选被错归时，先取回原始搜索与材料记录，再继续读另一条具体线索。",
+    "research_terms": [
+      {
+        "use": "状态归档、回到旧线索、恢复探索状态、稀疏奖励探索、重新打开历史证据、return to an earlier state",
+        "term": "Go-Explore",
+        "ref": "https://arxiv.org/abs/2004.12919"
+      }
+    ],
+    "links": [
+      [
+        "固定仓库",
+        "https://github.com/uber-research/go-explore/tree/702fb9c7a9aeecf2872d07ced236c730d5536a8f"
+      ],
+      [
+        "论文原件",
+        "https://arxiv.org/abs/2004.12919"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "游戏实现近邻",
+        "target": "open-spiel-state",
+        "reason": "状态恢复为再次探索提供起点，状态分支接口则提供从当前局面尝试合法动作的参照。两者均依赖保留足够的状态信息。",
+        "ref": "https://arxiv.org/abs/2004.12919"
+      }
+    ]
+  },
+  {
+    "id": "quality-diversity-surprise",
+    "title": "Quality Diversity Through Surprise · 从预期落空发现新方向",
+    "kind": "发散评价",
+    "version": "Gravina、Liapis、Yannakakis · DOI 10.1109/TEVC.2018.2877215",
+    "action": "基于过去行为计算新颖性，另用预测趋势验证是否产生意外。再在局部比较候选质量。",
+    "evidence": "原论文对 60 个具有欺骗目标的迷宫比较了组合方法和局部竞争参照，报告组合的探索收益。VU 核对论文，未执行迷宫实验。",
+    "boundary": "意外的含义取决于已有预测和行为表示。预测本身错误时，偏差可能主要反映模型的局限。",
+    "possibility": "保留探索前能核查的预期，在结果违背预期时看它是否暴露了一个此前没有考虑的目标。",
+    "research_terms": [
+      {
+        "use": "预期落空后的探索、意外结果改变目标、新颖性与意外比较、surprise search",
+        "term": "quality diversity through surprise",
+        "ref": "https://yannakakis.net/wp-content/uploads/2018/10/QualityDiversityThroughSurprise.pdf"
+      }
+    ],
+    "links": [
+      [
+        "作者论文",
+        "https://yannakakis.net/wp-content/uploads/2018/10/QualityDiversityThroughSurprise.pdf"
+      ],
+      [
+        "实现入口",
+        "https://gitlab.com/2factor/QDSurprise"
+      ]
+    ]
+  },
+  {
+    "id": "examples-in-context",
+    "title": "Formulating or Fixating · 示例会帮助改题，也会固定思路",
+    "kind": "创造方法实证",
+    "version": "Chan 等 · CHI 2024 · arXiv:2401.11022v2",
+    "action": "在 Wildcat Wells 探索任务中改变相同机制下的示例呈现方式，观察参与者如何用示例形成搜索空间的认识。",
+    "evidence": "作者对 182 人的实验显示，列表组的最佳解低于情境呈现和下拉菜单组。情境组更常自报用示例建模，作者还分析了早期探索路径。",
+    "boundary": "任务是受控的探索类比，策略自报和对路径的解释都有范围。不能从该实验推出模型一定会在按出处呈现时创造得更好。",
+    "possibility": "从当前问题附近呈现一个有用途、条件和出处的反例，观察它是否真的改变了下一步。",
+    "research_terms": [
+      {
+        "use": "示例定势、示例如何改变问题、情境示例、设计固着、example fixation",
+        "term": "design fixation",
+        "ref": "https://arxiv.org/html/2401.11022v2"
+      }
+    ],
+    "links": [
+      [
+        "论文原件",
+        "https://arxiv.org/html/2401.11022v2"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "近邻对照",
+        "target": "parallel-prototyping",
+        "reason": "两条研究分别从示例如何出现、评语何时到达改变探索过程，提供两个可分开的设计杠杆。",
+        "ref": "https://arxiv.org/html/2401.11022v2"
+      }
+    ]
+  },
+  {
+    "id": "parallel-prototyping",
+    "title": "Parallel Prototyping · 先留几种设想，再让评价发生",
+    "kind": "创造方法实证",
+    "version": "Dow 等 · TOCHI 2010 · DOI 10.1145/1879831.1879836",
+    "action": "让创作者在收到第一轮反馈前生成几种方案，仍按共同限制给出反馈及观察最终结果。",
+    "evidence": "33 名参与者在网页广告任务中接受不同反馈顺序。作者报告并行条件的作品在独立评审、广告真实表现和多样性上的优势。",
+    "boundary": "实验领域、时间和训练对象有限。并行构思也会分走精修时间，本轮未复现其人群效果。",
+    "possibility": "在会被首个好答案锁定的工作里保留若干不同作用机制，比较它们是否暴露原目标遗漏的约束。",
+    "research_terms": [
+      {
+        "use": "并行原型、初稿过早定案、同时试多种思路、反馈时机、parallel prototyping",
+        "term": "parallel prototyping",
+        "ref": "https://hci.stanford.edu/publications/2010/parallel-prototyping/ParallelPrototyping2010-final.pdf"
+      }
+    ],
+    "links": [
+      [
+        "论文原件",
+        "https://hci.stanford.edu/publications/2010/parallel-prototyping/ParallelPrototyping2010-final.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "creativity-in-ai-reading",
+    "title": "Creativity in AI · 从代码搜索回到创造评价的原件",
+    "kind": "研究导航",
+    "version": "mismayil/creativity-in-AI · 09532818d005eeb08617b9b8da22c45627584359",
+    "action": "整理创造力研究、AI 与人类创作相关论文，在 README 保留 DOI 原件入口。",
+    "evidence": "BUILD-007 回查第一次在线查询，在当时未抽取的仓库里找到 Brandt 和 Runco、Jaeger 等评价论点的 DOI。",
+    "boundary": "目录只为阅读提供路径，作品被收入不等于与特定 VU 任务匹配。",
+    "possibility": "沿观点相反的原件查清评的是创造发生、作品结果还是后来接收，而后再设置局部尺度。",
+    "research_terms": [
+      {
+        "use": "创造成果怎么评价、创造与接收、回查最初候选、creativity reading list",
+        "term": "creativity in AI",
+        "ref": "https://github.com/mismayil/creativity-in-AI/blob/09532818d005eeb08617b9b8da22c45627584359/README.md"
+      }
+    ],
+    "links": [
+      [
+        "固定目录",
+        "https://github.com/mismayil/creativity-in-AI/blob/09532818d005eeb08617b9b8da22c45627584359/README.md"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "原件链接",
+        "target": "brandt-creative-reception",
+        "reason": "目录的定义讨论列出 Brandt 原文，给研究者一个把创作主动性与公众接收分开看的入口。",
+        "ref": "https://github.com/mismayil/creativity-in-AI/blob/09532818d005eeb08617b9b8da22c45627584359/README.md"
+      }
+    ]
+  },
+  {
+    "id": "brandt-creative-reception",
+    "title": "Defining Creativity · 创作发生与接受发生在不同时间",
+    "kind": "创造评价观点",
+    "version": "Anthony Brandt · Creativity Research Journal 2021",
+    "action": "把个人创作主动性和后来公众接收作为不同的分析对象，对照当下有用性被用作定论的情形。",
+    "evidence": "作者从艺术实践讨论共识缓慢或长期分歧的领域。BUILD-007 从未选中的目录回查论文，采用了保留待验证线索的认识。",
+    "boundary": "这是创造评价的论证，并非实验性检索证据；工程正确性和实际使用效果仍须各自检验。",
+    "possibility": "为已有成果保留原始事实，为暂时没有实际取证的可能保留出处和可重新进入的问题。",
+    "research_terms": [
+      {
+        "use": "公众接收、迟来的认可、当下没有用处、创作者的主动性、creative production and reception",
+        "term": "个人创造与公众接受",
+        "ref": "https://doi.org/10.1080/10400419.2020.1855905"
+      }
+    ],
+    "links": [
+      [
+        "期刊原件",
+        "https://doi.org/10.1080/10400419.2020.1855905"
+      ],
+      [
+        "作者版",
+        "https://anthonybrandt.net/uploads/3/5/5/7/35571474/brandt_defining_creativity_a_view_from_the_arts.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "brandt-amplify-anomaly",
+    "title": "Amplifying the Anomaly · 把不寻常的选择发展成作品的一部分",
+    "kind": "创造机制与失败对照",
+    "version": "Anthony K. Brandt · 2024 在线发表 · DOI 10.1080/10400419.2024.2361217",
+    "action": "沿着一个少见且未证明的选择继续推演它在作品中产生的可行后果，让它有机会改变作品的组织。",
+    "evidence": "作者把贝多芬第八交响曲末乐章的异常音及其后续发展，与 AI 续作中已有管风琴却未充分发展其特性的作者听读判断并置。",
+    "boundary": "这是作品分析和对经典语言模型的机制假设。文中的音乐判断有明确作者。它无法证明今天所有模型都会回避不常见的选择。",
+    "possibility": "在一个真实任务中，把落选而有根据的候选保留到下一步，要求它在后续入口产生可核查的结果，再决定是否采用。",
+    "research_terms": [
+      {
+        "use": "少见选择、让异常产生后续影响、功能成立却平庸、发展未证明的构想、amplifying an anomaly",
+        "term": "amplifying the anomaly",
+        "ref": "https://doi.org/10.1080/10400419.2024.2361217"
+      }
+    ],
+    "links": [
+      [
+        "出版原件",
+        "https://doi.org/10.1080/10400419.2024.2361217"
+      ],
+      [
+        "作者版全文",
+        "https://anthonybrandt.net/uploads/3/5/5/7/35571474/amplifying_the_anomaly__how_humans_choose_unproven_options_and_large_language_models_avoid_them.pdf"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "互补认识",
+        "target": "brandt-creative-reception",
+        "reason": "一个尚未经公众评价的选择可以先继续发展。待它形成可以体验的后果时，再判断实际价值。",
+        "ref": "https://doi.org/10.1080/10400419.2024.2361217"
+      },
+      {
+        "kind": "近邻对照",
+        "target": "quality-diversity-surprise",
+        "reason": "后者寻找偏离预测趋势的行为，前者继续追一个偏离常规的选择对后续结构有什么影响。",
+        "ref": "https://yannakakis.net/wp-content/uploads/2018/10/QualityDiversityThroughSurprise.pdf"
+      }
+    ]
+  }
+]

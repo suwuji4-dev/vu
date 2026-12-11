@@ -4,12 +4,14 @@ import base64
 from dataclasses import dataclass, field
 import hashlib
 from html.parser import HTMLParser
+from http.client import HTTPException, HTTPSConnection
 import ipaddress
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import socket
+import ssl
 from urllib.parse import quote, unquote, urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -22,6 +24,8 @@ TEXT_SUFFIXES = {
 DOCUMENTS = {".md", ".rst", ".txt", ".json", ".toml", ".yaml", ".yml"}
 FILE_LIMIT = 160_000
 REPO_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+GITHUB_API_HOST = "api.github.com"
+USER_AGENT = "VU-research/0.4.0"
 
 
 @dataclass
@@ -61,13 +65,27 @@ class PublicRedirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def github_proxy_address(value):
+    try:
+        proxy = urlsplit(value)
+        host, port = proxy.hostname, proxy.port
+        if (proxy.scheme == "http" and host and port and proxy.path in ("", "/")
+                and not (proxy.username or proxy.password or proxy.query or proxy.fragment)
+                and "@" not in proxy.netloc and not any(char.isspace() or ord(char) < 32 for char in value)):
+            return host, port
+    except ValueError:
+        pass
+    raise ValueError("GitHub 代理需要可信的 HTTP CONNECT 地址 http://host:port，参数中不含凭据")
+
+
 class PublicReader:
-    def __init__(self):
+    def __init__(self, github_proxy=None):
         self.opener = build_opener(ProxyHandler({}), PublicRedirects())
+        self.github_proxy = github_proxy_address(github_proxy) if github_proxy is not None else None
 
     def get(self, url, limit=FILE_LIMIT, accept="text/plain, text/html, application/json"):
         public_destination(url)
-        request = Request(url, headers={"User-Agent": "VU-research/0.2", "Accept": accept})
+        request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
         with self.opener.open(request, timeout=8) as response:
             data = response.read(limit + 1)
             if len(data) > limit:
@@ -75,11 +93,35 @@ class PublicReader:
             return data, response.headers.get_content_type(), response.geturl()
 
     def github(self, path, parameters=None, limit=1_000_000):
-        url = "https://api.github.com/" + path
+        target = "/" + path
         if parameters:
-            url += "?" + urlencode(parameters)
-        data, _, _ = self.get(url, limit, "application/vnd.github+json")
+            target += "?" + urlencode(parameters)
+        if self.github_proxy is None:
+            data, _, _ = self.get("https://" + GITHUB_API_HOST + target, limit, "application/vnd.github+json")
+        else:
+            data = self.github_through_proxy(target, limit)
         return json.loads(data)
+
+    def github_through_proxy(self, target, limit):
+        # Only the fixed API uses this transport. DNS for the tunnel target
+        # belongs to the explicitly configured proxy and TLS still verifies GitHub.
+        connection = HTTPSConnection(*self.github_proxy, timeout=8, context=ssl.create_default_context())
+        connection.set_tunnel(GITHUB_API_HOST, 443)
+        try:
+            connection.request("GET", target, headers={
+                "Host": GITHUB_API_HOST, "User-Agent": USER_AGENT, "Accept": "application/vnd.github+json",
+            })
+            with connection.getresponse() as response:
+                if response.status != 200:
+                    raise OSError(f"GitHub API 经代理返回 HTTP {response.status}")
+                data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise ValueError(f"材料超过本次读取上限（{limit} 字节）")
+                return data
+        except HTTPException as error:
+            raise OSError("GitHub API 代理请求未完成") from error
+        finally:
+            connection.close()
 
 
 class VisibleText(HTMLParser):

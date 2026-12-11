@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0
+
+- Research from a larger public case library and optional local records. Follow source-backed relationships to neighboring work, historical evidence, and counterexamples.
+- Preserve the original intent and up to two user or model reformulations as separate local search routes. Fuse their rankings and record what each route found.
+- Revisit a saved JSON research receipt without network requests. The new report identifies its input by SHA-256 and keeps the evidence of newly sampled material, historical cases, and related leads attributable to their sources.
+- Use an explicitly configured HTTP CONNECT proxy for the fixed GitHub REST API when local DNS cannot support direct access. Continue with locally acquired material if online search is unavailable.
+- Use the included find-value guide for model-assisted research. The browser remains the curated-case and text-experiment entry point.
+
 ## v0.3.0
 
 - Search public GitHub repositories when the anonymous API is available, or use source-linked query suggestions with your own materials.

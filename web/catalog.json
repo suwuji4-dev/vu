@@ -115,6 +115,10 @@
     "kind": "扩展机制",
     "version": "CPython 3.14.7 · PSF License",
     "action": "第三方类型可通过虚拟继承接入已有分派，正式注册会触发缓存失效。",
+    "research_terms": [
+      {"use": "single dispatch, type-based dispatch, 按参数类型, 类型分派", "term": "singledispatch",
+       "ref": "https://docs.python.org/3.14/library/functools.html#functools.singledispatch"}
+    ],
     "evidence": "两种 ABC 声明混用时，匹配歧义可能随注册顺序变化。原地替换基类后，新旧分派器在受测组合中选了不同实现。",
     "boundary": "两种反例均经公开调用复跑。真实项目中是否出现过同样故障仍未知。",
     "possibility": "比较扩展点时同时检查冷暖调用、精确注册与多个扩展争用的结果。",
@@ -138,6 +142,16 @@
     "evidence": "真实 path-walk 的 6→7 件投稿中得到一对不变、五对改写和一条新增。调高配对意愿找回一段真实重写，也误配了独立投稿。",
     "boundary": "机器配对适合作阅读起点。要证明实际演化关系，仍要看提交说明、标签和评审。",
     "possibility": "复用到连续版本审阅，再以人类已有投稿记录检查错配。",
+    "research_terms": [
+      {"use": "补丁重排、旧评审对应、认回同一提交、系列改投、续读旧评审、review rebased patches", "term": "range-diff",
+       "ref": "https://git-scm.com/docs/git-range-diff"}
+    ],
+    "relations": [
+      {"target": "difftastic", "kind": "互补方法", "reason": "先找回补丁对，再用语法差异检查改写了哪些源码结构。",
+       "ref": "https://difftastic.wilfred.me.uk/introduction"},
+      {"target": "sequence-matching", "kind": "评价反例", "reason": "两种任务都涉及对应关系，重复文本的匹配分歧提示需要独立身份。",
+       "ref": "https://github.com/python/cpython/issues/47235"}
+    ],
     "links": [
       [
         "冻结源码",
@@ -160,7 +174,7 @@
     "version": "SQLite 3.50.4 · Online Backup API / VACUUM INTO",
     "action": "通过 SQLite 读视图生成副本。根据用途选择新连接或先固定读事务，再核对副本的提交内容。",
     "research_terms": [
-      {"use": "游戏存档、写到一半、读档、突然退出、崩溃恢复、file persistence", "term": "atomic commit",
+      {"use": "游戏存档、写到一半、读档、突然退出、崩溃恢复、进程中断、恢复未提交、file persistence", "term": "atomic commit",
        "ref": "https://www.sqlite.org/atomiccommit.html"},
       {"use": "写入中备份、程序不停机、备份、快照、恢复旧版本", "term": "online backup",
        "ref": "https://www.sqlite.org/backup.html"}
@@ -168,6 +182,10 @@
     "evidence": "提交后四种副本都通过完整性检查，只有新读者备份与 VACUUM INTO 读到最新提交。同样缩到 24,576 字节，备份后原地 VACUUM 改变了无索引表的隐式行地址，VACUUM INTO 在样本中保留了它。",
     "boundary": "主文件单独复制可能漏掉 WAL。固定读者可主动保留旧视图。隐式行地址没有跨操作的通用保证。",
     "possibility": "比较实验恢复时，分别核对文件完整性、选定的已提交版本与下游仍依赖的记录身份。",
+    "relations": [
+      {"target": "leveldb-current", "kind": "近邻对照", "reason": "同样要决定读者看哪一版。SQLite 可固定读视图，LevelDB 源码以发布指针指定清单。",
+       "ref": "https://github.com/google/leveldb/blob/1.23/doc/impl.md"}
+    ],
     "links": [
       [
         "备份接口",
@@ -235,6 +253,48 @@
       [
         "复跑事件配对探针",
         "https://github.com/suwuji4-dev/vu/blob/v0.2.0/examples/code-discovery.md#cpython-sequence-matching"
+      ]
+    ]
+  },
+  {
+    "id": "open-spiel-state",
+    "title": "OpenSpiel · 合法动作与状态分支",
+    "kind": "游戏决策",
+    "version": "OpenSpiel 4956843d7375e29a4c986425c66f897d7ac15340 · Apache-2.0",
+    "action": "先枚举合法动作，Child 在复制出的状态上执行一条动作。求解器可以从同一真实局面比较多个行动后果。",
+    "evidence": "固定 spiel.h 的 Child 先调用 Clone 再对副本 ApplyAction，接口另外提供 LegalActions 与机会节点概率。本轮核查了源码，未复跑上游求解器。",
+    "boundary": "分支能比较行动后果。每个游戏负责规则、复制完整性与可见信息，搜索者仍需选择评价尺度和计算预算。",
+    "possibility": "在已有结算预演上比较少量候选计划，让行动合法性、状态分支和计划评价分别可复核。",
+    "research_terms": [
+      {
+        "use": "enemy action planning, turn-based game AI, turn-based enemy planning, legal actions, legal plans, candidate plans, enemy action selection, 敌人规划、敌方计划、候选行动、回合决策、资源规划、比较合法行动、分支结算",
+        "term": "OpenSpiel",
+        "ref": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/spiel.h#L673"
+      },
+      {
+        "use": "state branching, decision tree, forward model, 分支预演、局面复制",
+        "term": "LegalActions",
+        "ref": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/spiel.h"
+      }
+    ],
+    "relations": [
+      {"target": "icepool", "kind": "互补方法", "reason": "规则推进保留后继状态，骰池算法给某类随机事件生成精确权重。先分清行动规则与随机输入。",
+       "ref": "https://github.com/HighDiceRoller/icepool"},
+      {"target": "dicey-dungeons-jester", "kind": "评价反例", "reason": "作者的早期配对机制提示，选项存在与后续有意义的行动分岔是两回事。",
+       "ref": "https://distractionware.com/blog/2019/02/design-diary-the-jester/"}
+    ],
+    "links": [
+      [
+        "固定状态与动作接口",
+        "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/spiel.h#L673"
+      ],
+      [
+        "上游 API 原件",
+        "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/docs/api_reference.md"
+      ],
+      [
+        "Apache-2.0 许可",
+        "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/LICENSE"
       ]
     ]
   }
