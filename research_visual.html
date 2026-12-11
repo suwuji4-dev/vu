@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>视觉观察 · VU</title>
+  <style>
+    :root {color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#181b1b;color:#f7ede1;--dim:#c5baa9;--line:#56544f;--focus:#ebc18b}
+    *{box-sizing:border-box} [hidden]{display:none!important} body{margin:0} main{width:min(1480px,100% - 56px);margin:0 auto}
+    header{border-bottom:1px solid var(--line);padding:19px 0 15px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .mark{font:700 27px Georgia,serif} .mark b{color:var(--focus)} h1{font:600 clamp(25px,4vw,54px)/1.15 Georgia,"SimSun",serif;margin:22px 0 10px;overflow-wrap:anywhere}
+    p{margin:10px 0;color:var(--dim);overflow-wrap:anywhere} button,input,textarea{font:inherit} button{padding:7px 12px;color:inherit;background:none;border:1px solid var(--line);cursor:pointer}
+    button[aria-pressed=true]{border-color:var(--focus);color:var(--focus)} button:disabled{opacity:.45;cursor:default} :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+    .toolbar,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:13px 0} .toolbar p{margin:0;font-size:.875rem}
+    .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px} figure{margin:0;background:#111313;min-width:0} figure img{display:block;width:100%;height:auto}
+    figcaption{padding:8px 12px;font-size:.875rem} #overlay{width:min(100%,1120px);margin:auto} #imageBox{isolation:isolate;position:relative;cursor:crosshair}
+    #imageBox img{display:block;width:100%;height:auto} #imageBox img + img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+    #rule{position:absolute;top:0;bottom:0;left:var(--split);width:1px;background:var(--focus);pointer-events:none}
+    #point{position:absolute;left:var(--x);top:var(--y);width:12px;height:12px;border:2px solid white;box-shadow:0 0 0 1px #111;transform:translate(-50%,-50%);pointer-events:none}
+    #coordinates input{width:5em} #observation{width:100%;min-height:4.5em} small{color:var(--dim)} a{color:var(--focus)} details{border-top:1px solid var(--line);padding:12px 0;font-size:.875rem} summary{cursor:pointer}
+    #evidence p{overflow-wrap:anywhere} .record{margin:14px 0 32px}
+    @media(max-width:650px){main{width:calc(100% - 24px)} .side{grid-template-columns:1fr} header{padding:9px 0}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="mark">VU<b>.</b></span><button id="save" type="button">保存观察回执</button></header>
+  <h1 id="title"></h1><p id="intent"></p>
+  <div class="toolbar"><button id="sideButton" type="button">并置</button><button id="overlayButton" type="button" disabled>同坐标对照</button><p id="condition" role="status"></p></div>
+  <section id="sides" class="side" aria-label="并置原件"></section>
+  <section id="overlay" hidden aria-label="同坐标观察">
+    <figure><div id="imageBox"><div id="rule"></div><div id="point" hidden></div></div><figcaption id="overlayLabel"></figcaption></figure>
+    <div class="controls"><label>分界 <input id="split" type="range" min="0" max="100" value="50"></label><button id="find" type="button">定位像素差异</button><small>点击图像或输入坐标可复查同一点。</small></div>
+    <div id="coordinates" class="controls"><label>X <input id="px" type="number" min="0" step="1"></label><label>Y <input id="py" type="number" min="0" step="1"></label><output id="sample" aria-live="polite"></output></div>
+    <p id="distribution" role="status"></p>
+  </section>
+  <div class="record"><label>我的观察<textarea id="observation"></textarea></label></div>
+  <details><summary>原件和坐标条件</summary><div id="evidence"></div></details>
+</main>
+<script type="application/json" id="input"><!--VU_VISUAL_INPUT--></script>
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = JSON.parse($("input").textContent);
+  let view = "split";
+  let images;
+  let distribution = null;
+  const pixels = [];
+
+  function imageFor(item) {
+    const image = new Image();
+    image.alt = item.label;
+    image.src = "data:" + item.media + ";base64," + item.data;
+    return image;
+  }
+  function updateView(value) {
+    view = value;
+    const isOverlay = value === "overlay";
+    $("sides").hidden = isOverlay;
+    $("overlay").hidden = !isOverlay;
+    $("sideButton").setAttribute("aria-pressed", String(!isOverlay));
+    $("overlayButton").setAttribute("aria-pressed", String(isOverlay));
+    if (isOverlay && !$("imageBox").querySelector("img")) {
+      for (const item of state.images) $("imageBox").insertBefore(imageFor(item), $("rule"));
+    }
+  }
+  function sample() {
+    $("point").hidden = true;
+    $("sample").textContent = "";
+    if (!$("px").value || !$("py").value || !$("px").validity.valid || !$("py").validity.valid) return;
+    const x = Number($("px").value);
+    const y = Number($("py").value);
+    const values = pixels.map((context) => Array.from(context.getImageData(x, y, 1, 1).data));
+    $("sample").textContent = values.map((value, i) => state.images[i].label + " RGBA " + value.join(", ")).join("　·　");
+    $("point").style.setProperty("--x", (x + .5) / images[0].naturalWidth * 100 + "%");
+    $("point").style.setProperty("--y", (y + .5) / images[0].naturalHeight * 100 + "%");
+    $("point").hidden = false;
+  }
+  function save() {
+    const {images: embedded, ...receipt} = state;
+    receipt.view = view;
+    receipt.percent = Number($("split").value);
+    receipt.note = $("observation").value;
+    receipt.point = $("sample").textContent ? [Number($("px").value), Number($("py").value)] : null;
+    receipt.distribution = distribution;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(receipt, null, 2) + "\n"], {type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vu-visual-observation.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function findDifference() {
+    const {naturalWidth: width, naturalHeight: height} = images[0];
+    const [left, right] = pixels.map((context) => new Uint32Array(context.getImageData(0, 0, width, height).data.buffer));
+    const matches = (x, y) => left[y * width + x] === right[y * width + x];
+    let count = 0, peak = 0, busiest = 0, firstRow = null, lastRow = null;
+    for (let y = 0; y < height; y++) {
+      let changed = 0;
+      for (let x = 0; x < width; x++) if (!matches(x, y)) changed++;
+      if (changed) {
+        firstRow ??= y;
+        lastRow = y;
+      }
+      count += changed;
+      if (changed > peak) {peak = changed; busiest = y;}
+    }
+    distribution = {count, total: width * height, firstRow, lastRow};
+    if (!count) {
+      $("distribution").textContent = "当前解码后的像素完全相同。";
+      return;
+    }
+    let changedOnRow = 0;
+    for (let x = 0; x < width; x++) {
+      if (!matches(x, busiest) && ++changedOnRow === Math.ceil(peak / 2)) {
+        $("px").value = x;
+        $("py").value = busiest;
+        sample();
+        break;
+      }
+    }
+    $("distribution").textContent = count.toLocaleString("zh-CN") + " 个像素不同，分布在第 " +
+      firstRow + "–" + lastRow + " 行。这是像素读数。";
+  }
+  async function start() {
+    $("title").textContent = state.title;
+    $("intent").textContent = state.intent;
+    $("observation").value = state.note ?? "";
+    $("split").value = state.percent ?? 50;
+    const setSplit = () => $("imageBox").style.setProperty("--split", $("split").value + "%");
+    setSplit();
+    $("split").addEventListener("input", setSplit);
+    images = state.images.map(imageFor);
+    for (const [i,image] of images.entries()) {
+      const item = state.images[i];
+      const figure = document.createElement("figure");
+      const label = document.createElement("figcaption");
+      label.textContent = item.label;
+      figure.append(image, label);
+      $("sides").append(figure);
+      const info = document.createElement("p");
+      info.textContent = item.label + " · SHA-256 " + item.sha256;
+      if (item.source) {
+        const source = document.createElement("a");
+        source.href = item.source;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = " 原件 ↗";
+        info.append(source);
+      }
+      $("evidence").append(info);
+    }
+    $("save").addEventListener("click", save);
+    $("sideButton").addEventListener("click", () => updateView("split"));
+    updateView("split");
+    await Promise.all(images.map((image) => image.decode()));
+    const [first, second] = images;
+    const equal = first.naturalWidth === second.naturalWidth && first.naturalHeight === second.naturalHeight;
+    const readable = first.naturalWidth * first.naturalHeight <= 16000000;
+    const enable = Boolean(equal && readable && state.alignment_reason);
+    $("condition").textContent = enable ? state.alignment_reason :
+      !equal ? "图像尺寸不同，当前呈现整幅并置。" :
+      !readable ? "单张超过 1600 万像素，当前呈现整幅并置。" : "保留各自构图，当前没有共用坐标依据。";
+    if (!enable) return;
+    $("overlayButton").disabled = false;
+    $("overlayLabel").textContent = state.images.map((item) => item.label).join("　/　");
+    $("overlayButton").addEventListener("click", () => updateView("overlay"));
+    for (const image of images) {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d", {willReadFrequently:true});
+      context.drawImage(image, 0, 0);
+      pixels.push(context);
+    }
+    const width = first.naturalWidth, height = first.naturalHeight;
+    $("px").max = width - 1; $("py").max = height - 1;
+    $("px").addEventListener("input", sample); $("py").addEventListener("input", sample);
+    $("find").addEventListener("click", findDifference);
+    $("imageBox").addEventListener("click", (event) => {
+      const box = $("imageBox").getBoundingClientRect();
+      $("px").value = Math.min(width - 1, Math.floor((event.clientX - box.left) / box.width * width));
+      $("py").value = Math.min(height - 1, Math.floor((event.clientY - box.top) / box.height * height));
+      sample();
+    });
+    if (state.view === "overlay") updateView("overlay");
+    if (state.distribution) findDifference();
+    if (Array.isArray(state.point)) {
+      [$("px").value, $("py").value] = state.point;
+      sample();
+    }
+  }
+  start().catch(() => { $("condition").textContent = "有原件无法由当前浏览器解码，仍可核对摘要。"; });
+</script>
+</body>
+</html>

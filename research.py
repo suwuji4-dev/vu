@@ -374,6 +374,10 @@ def revisit(argv):
 
 
 def main():
+    if sys.argv[1:2] == ["visual"]:
+        from research_visual import main as visual_command
+
+        return visual_command(sys.argv[2:])
     if sys.argv[1:2] == ["revisit"]:
         return revisit(sys.argv[2:])
     if sys.argv[1:2] == ["compare"]:
@@ -390,7 +394,7 @@ def main():
                         help="模型提供的本地查询改写，与 --variant 合计最多两条")
     parser.add_argument("--material", action="append", default=[], metavar="PATH_OR_URL",
                         help="本地文件、目录或公开 HTTPS 链接，可重复")
-    parser.add_argument("--source", type=Path, help="离线提取本地 Java 或 GDScript 函数结构")
+    parser.add_argument("--source", type=Path, help="离线提取本地 Java、GDScript、JavaScript 或 TypeScript 的源码结构")
     parser.add_argument("--symbol", help="与 --source 配合使用的唯一函数或方法名")
     parser.add_argument("--search", choices=["none", "github"], default="none",
                         help="可选在线搜索，GitHub 使用公开接口")

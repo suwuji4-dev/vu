@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.0
+
+- Compare two local visual originals, record an observation, and return to it by checking the original file hashes.
+- Find where a local image detail fits among a small library of originals with optional OpenCV. Follow documented work, series, or research relationships after a candidate is confirmed.
+- Inspect named JavaScript and TypeScript definitions alongside Java and GDScript. Review source-derived retrieval separately from the original question.
+- Add source-linked visual observation and print study cases.
+
 ## v0.5.0
 
 - Trace one Java or GDScript definition with optional Tree-sitter parsers. Keep its file hash, source lines, call names and control structures in a local research receipt.

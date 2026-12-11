@@ -1125,5 +1125,185 @@
         "ref": "https://github.com/gdquest-demos/godot-4-procedural-generation/blob/19c98cee16ed18e642b3ce178f4c649d56b334b2/godot4/basic_dungeon/01_rectangular/rectangular.gd"
       }
     ]
+  },
+  {
+    "id": "hokusai-wave-impressions",
+    "title": "北斋《神奈川冲浪里》· 同一图式的不同馆藏印本",
+    "kind": "版画 · 印本与构图",
+    "version": "芝加哥艺术博物馆 24645、77333；大都会艺术博物馆 36491",
+    "action": "从馆藏印本的浪尖局部匹配其他印本，回到全幅看高密度浪花与浪弧围出的大片空域。",
+    "evidence": "不同馆的原件真实像素实跑找回两个候选。印本天空颜色有肉眼可见差异，浪与船及远山的相对位置仍可核查。",
+    "boundary": "印色、用纸、保存、数字化均可能影响屏幕颜色；本次没有据颜色鉴定印刷年代或判定印本优劣。",
+    "possibility": "让局部沿原作坐标重新进入整体。在确认图式关联后，保留可把动作与气氛分开比较的版次证据。",
+    "research_terms": [
+      {
+        "use": "同一图式、印本差异、浪花局部、版画、近浪远山、水势",
+        "term": "The Great Wave impressions",
+        "ref": "https://www.artic.edu/artworks/24645"
+      }
+    ],
+    "links": [
+      [
+        "芝加哥艺术博物馆印本一",
+        "https://www.artic.edu/artworks/24645"
+      ],
+      [
+        "印本二",
+        "https://www.artic.edu/artworks/77333"
+      ],
+      [
+        "大都会馆藏输入原件",
+        "https://www.metmuseum.org/art/collection/search/36491"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "hokusai-kajikazawa-rhymes",
+        "kind": "同一系列",
+        "reason": "运动的海水与远处富士在同一系列改换关系，整幅并读可观察重心如何变化。",
+        "ref": "https://www.artic.edu/artworks/18969"
+      },
+      {
+        "target": "hiroshige-naruto-water-rhythm",
+        "kind": "人工选取的跨作者近邻",
+        "reason": "两作都用水塑造力量和视线路径，单片弧形与三联多中心节奏可直接比较。",
+        "ref": "https://www.artic.edu/artworks/21625"
+      }
+    ]
+  },
+  {
+    "id": "hokusai-kajikazawa-rhymes",
+    "title": "北斋《甲州石班泽》· 把近处劳动与远山连起来",
+    "kind": "版画 · 形态呼应",
+    "version": "芝加哥艺术博物馆 18969；大都会艺术博物馆 56727",
+    "action": "让渔人的弓背、钓线、岩肩构成近景骨架，以远处富士呼应近景形状。细线穿过横向水带，让视线往返水边。",
+    "evidence": "大都会馆方解说指向三角形与色彩呼应；从大都会渔人局部在六张芝加哥馆藏候选中找回该作。",
+    "boundary": "馆方描述不同印次有不同色彩。当前画面可以支持构图分析，作者精神象征的意图仍属解释。",
+    "possibility": "将形态呼应作为并置时的一条观察路径，再让观察者检验自己是否还看见另一重心。",
+    "research_terms": [
+      {
+        "use": "构图、远近呼应、视线路径、岩肩与钓线",
+        "term": "Kajikazawa",
+        "ref": "https://www.metmuseum.org/art/collection/search/56727"
+      }
+    ],
+    "links": [
+      [
+        "芝加哥馆藏原图",
+        "https://www.artic.edu/artworks/18969"
+      ],
+      [
+        "大都会馆藏与策展解读",
+        "https://www.metmuseum.org/art/collection/search/56727"
+      ]
+    ]
+  },
+  {
+    "id": "hiroshige-naruto-water-rhythm",
+    "title": "广重《阿波鸣门之风景》· 三联画让水势反复回旋",
+    "kind": "版画 · 跨幅构图",
+    "version": "芝加哥艺术博物馆 21625，1857 年",
+    "action": "让横向的水流穿过三幅画缝，以多处涡心、两侧岸石和远处小船改变视线节拍。",
+    "evidence": "馆方原件是三联画。与《神奈川冲浪里》围绕一个大浪峰与开口的画面相比，漩涡的力量在多个位置重复出现。",
+    "boundary": "主题近邻由研究者保存，像素匹配未将两者判为同一原作。水势的感受属于阅读判断。",
+    "possibility": "面对同一创作愿望，试验单中心聚拢与分布式重复两种不同的视觉体验。",
+    "research_terms": [
+      {
+        "use": "水势、视线路径、三联画、跨幅构图、漩涡",
+        "term": "Naruto Strait whirlpools",
+        "ref": "https://www.artic.edu/artworks/21625"
+      }
+    ],
+    "links": [
+      [
+        "馆藏原图",
+        "https://www.artic.edu/artworks/21625"
+      ]
+    ]
+  },
+  {
+    "id": "vu-output-versus-evaluation-tracery",
+    "title": "VU Tracery · 同一组运行结果的评价前沿",
+    "kind": "评价解释与同坐标对照",
+    "version": "VU v0.5.0，种子 12，32 个样本，集市段",
+    "action": "保留同一组取样结果，切换是否纳入取样地址数，观察指标与候选前沿哪些发生变化。",
+    "evidence": "每句取样保持原句更稳定而使用 11 个地址，每段使用 6 个。勾选地址数后，按段与按句都进入评价前沿。相同坐标的截图中像素差异限于新增评价条件和结论段。",
+    "boundary": "这是固定实验约束下的评价变化。原始采样表和评价规则各有证据；视觉差异仅指示应核查的位置。",
+    "possibility": "同样的展示可用于分辨规则结果变化、评价标准变化和文字解释变化。",
+    "research_terms": [
+      {
+        "use": "评价前沿、同一结果改尺度、取样地址、视觉证据回访",
+        "term": "Tracery evaluation conditions",
+        "ref": "https://github.com/suwuji4-dev/vu/blob/v0.5.0/web/code.mjs"
+      }
+    ],
+    "links": [
+      [
+        "正式代码与运行入口",
+        "https://github.com/suwuji4-dev/vu/releases/tag/v0.5.0"
+      ],
+      [
+        "评价流程",
+        "https://github.com/suwuji4-dev/vu/blob/v0.5.0/web/code.mjs"
+      ]
+    ],
+    "relations": [
+      {
+        "target": "tracery",
+        "kind": "同次实验的评价变化",
+        "reason": "固定文本与取样实验能够独立运行，再改变比较维度，观察哪项结论发生变化。",
+        "ref": "https://github.com/suwuji4-dev/vu/blob/v0.5.0/web/code.mjs"
+      }
+    ]
+  },
+  {
+    "id": "d3-force-state-and-evidence",
+    "title": "d3-force · 力导向布局中可固定的节点",
+    "kind": "关系图可视化",
+    "version": "bedeb2f0962c4ddd3557fc6021a8be99791e63c3 · ISC",
+    "action": "通过可重启的迭代和降温让布局收敛；用 fx/fy 让选定对象停在使用者固定的位置。",
+    "evidence": "读了固定提交 156 行的 simulation.js。被固定坐标的速度清零，迭代位置来自力与速度更新。",
+    "boundary": "位置可能随迭代变化。图上看起来靠近的对象是否有语义关系，要由关系数据与证据判断。未运行上游库。",
+    "possibility": "在视觉研究中固定当前证据，其他候选的空间变化仍可随新数据更新。",
+    "research_terms": [
+      {
+        "use": "力导向图布局、图上节点固定、关系图位置",
+        "term": "force simulation fixed positions",
+        "ref": "https://github.com/d3/d3-force/blob/bedeb2f0962c4ddd3557fc6021a8be99791e63c3/src/simulation.js"
+      }
+    ],
+    "links": [
+      [
+        "固定源码",
+        "https://github.com/d3/d3-force/blob/bedeb2f0962c4ddd3557fc6021a8be99791e63c3/src/simulation.js"
+      ]
+    ]
+  },
+  {
+    "id": "tldraw-explicit-gesture-state",
+    "title": "tldraw · 手势的具名状态与临时痕迹",
+    "kind": "直接操作与交互状态",
+    "version": "eace0da379db608346696788b211f9a759a7d8c3 · tldraw 自定义许可",
+    "action": "把常规选择、框选、指向、缩放等操作放在具名状态中；激光笔的痕迹随时间消退。",
+    "evidence": "固定源码实读 StateNode、SelectTool 与 LaserTool；研究注明未运行框架。",
+    "boundary": "保留概念与原件入口。实际代码复用须单独核对生产许可和适用条件。",
+    "possibility": "区分研究者短时指点、暂停时可见线索和需要保留的证据锚点。",
+    "research_terms": [
+      {
+        "use": "直接操作画布、手势状态、框选与拖动、临时指针",
+        "term": "StateNode",
+        "ref": "https://github.com/tldraw/tldraw/blob/eace0da379db608346696788b211f9a759a7d8c3/packages/editor/src/lib/editor/tools/StateNode.ts"
+      }
+    ],
+    "links": [
+      [
+        "固定源码",
+        "https://github.com/tldraw/tldraw/blob/eace0da379db608346696788b211f9a759a7d8c3/packages/editor/src/lib/editor/tools/StateNode.ts"
+      ],
+      [
+        "许可原文",
+        "https://github.com/tldraw/tldraw/blob/eace0da379db608346696788b211f9a759a7d8c3/LICENSE.md"
+      ]
+    ]
   }
 ]

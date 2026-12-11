@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>从一处，看全幅 · VU</title>
+  <style>
+    :root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#f0eadd;color:#222822;--ink:#222822;--muted:#555e55;--line:#a39b88;--blue:#1d4146;--light:#f9f3e8}
+    *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+    main{width:min(1370px,100% - 104px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:18px 0;color:var(--blue)}
+    .mark{font:700 29px Georgia,serif}.mark b{color:#a05335}a{color:var(--blue);text-underline-offset:4px}button{color:inherit;font:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);padding:8px 13px}
+    button:hover{background:#e0d8c8}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a05335;outline-offset:4px}
+    h1,h2{font-family:"STSong","SimSun",serif}h1{font-weight:600;font-size:clamp(44px,5.1vw,78px);line-height:1.1;letter-spacing:-.025em;margin:0 0 14px}
+    h2{font-weight:600;margin:0;font-size:clamp(24px,3vw,36px);line-height:1.25}p{margin:0 0 12px}small,.secondary{color:var(--muted)}
+    .exhibition{display:grid;grid-template-columns:minmax(200px,.43fr) minmax(0,1fr);align-items:start;gap:clamp(28px,4vw,66px);padding:38px 0 29px;border-bottom:1px solid var(--line)}
+    .intro{padding-top:9px}.input-photo{width:min(100%,240px);margin-top:14px;padding:8px;background:var(--light);border:1px solid var(--line)}
+    img{display:block;max-width:100%;height:auto}figure{margin:0}.stage{position:relative;display:grid;justify-items:center;align-items:center;background:var(--blue);min-height:clamp(260px,35vw,520px);padding:24px 34px}
+    .art{position:relative;max-width:100%}.art img{max-height:510px;object-fit:contain;margin:auto}.art canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+    figcaption{padding:11px 0;display:flex;gap:14px;align-items:baseline;justify-content:space-between;font-size:.87rem}.stage-caption{margin-top:20px;display:flex;justify-content:space-between;gap:20px;align-items:end}
+    .stage-caption p{margin:7px 0 0}.result-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    .same-position[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--light)}
+    .following{padding:28px 0;border-bottom:1px solid var(--line)}.following h2{margin-bottom:12px}.film{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+    .choice{border:0;border-bottom:1px solid var(--line);padding:0 0 7px;text-align:left;display:block;width:100%}.choice img{width:100%;aspect-ratio:1.52;object-fit:contain;background:#dbd2c3}.choice span{display:block;padding-top:5px}
+    .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:24px}.pairs img{width:100%;height:clamp(190px,33vw,460px);object-fit:contain;background:#d9d0be}
+    details{margin:19px 0 28px}summary{cursor:pointer;color:var(--blue)}#candidate-list p{margin:8px 0}.study-reading{max-width:690px;margin-top:15px}#variants{max-width:31ch;font-size:.88rem}
+    @media(max-width:760px){main{width:calc(100% - 30px)}.exhibition{grid-template-columns:1fr;gap:18px;padding-top:20px}.input-photo{max-width:160px}.stage{min-height:0;padding:14px}.stage-caption{align-items:start;flex-direction:column;gap:7px}.film{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pairs{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="mark">VU<b>.</b></span><a href="#evidence">查看发现依据</a></header>
+  <section class="exhibition" aria-labelledby="page-title">
+    <div class="intro">
+      <h1 id="page-title">从一处，<br>看全幅</h1>
+      <figure class="input-photo"><img id="input-image" alt="只用图像局部寻找原作"></figure>
+      <div class="result-controls"><button id="locate" type="button" class="same-position" aria-pressed="false">标出局部的位置</button></div>
+      <p class="secondary" id="variants"></p>
+    </div>
+    <div>
+      <figure class="stage" id="stage" aria-label="找到的整幅馆藏原件"></figure>
+      <div class="stage-caption">
+        <div><h2 id="found"></h2><p class="secondary" id="catalog"></p></div>
+        <a id="source" target="_blank" rel="noopener">馆藏原件 ↗</a>
+      </div>
+    </div>
+  </section>
+  <section class="following" aria-labelledby="more-title" id="following" hidden>
+    <h2 id="more-title">换一幅看</h2>
+    <div class="film" id="film"></div>
+    <section id="study" hidden aria-label="两份整幅原件">
+      <div class="pairs" id="pairs"></div>
+      <details><summary>展开两幅作品的研究读法</summary><div id="readings" class="study-reading"></div></details>
+    </section>
+  </section>
+  <details id="evidence"><summary>候选与匹配边界</summary><div id="candidate-list"></div></details>
+</main>
+<script type="application/json" id="data"><!--VU_DISCOVERY_INPUT--></script>
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const data = JSON.parse($("data").textContent);
+  const sourceAddress = (item) => "data:" + item.media + ";base64," + item.data;
+  $("input-image").src = sourceAddress(data.original);
+  let selected = data.candidates.find((entry) => entry.id === data.anchor);
+
+  function make(tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  }
+  function picture(item) {
+    const img = make("img");
+    img.alt = item.label;
+    img.src = sourceAddress(item);
+    return img;
+  }
+  function caption(item) {
+    const figcaption = make("figcaption", item.label);
+    if (item.source) {
+      const source = make("a", "原件 ↗");
+      source.href = item.source;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      figcaption.append(source);
+    }
+    return figcaption;
+  }
+  function markOutline(canvas, position) {
+    const path = canvas.getContext("2d");
+    path.clearRect(0,0,600,600);
+    path.beginPath();
+    position.forEach(([x,y],i) => i ? path.lineTo(x*600,y*600) : path.moveTo(x*600,y*600));
+    path.closePath();
+    path.fillStyle = "rgba(255,235,191,.13)";
+    path.fill();
+    path.lineWidth = 2;
+    path.strokeStyle = "#ffeec1";
+    path.stroke();
+  }
+  function show(entry) {
+    selected = entry;
+    const work = data.images[selected.id];
+    const frame = make("div");
+    frame.className = "art";
+    const outline = make("canvas");
+    outline.height = outline.width = 600;
+    outline.hidden = true;
+    outline.setAttribute("aria-hidden","true");
+    frame.append(picture(work), outline);
+    $("stage").replaceChildren(frame);
+    $("found").textContent = work.label;
+    $("catalog").textContent = [work.artist,work.date,work.credit].filter(Boolean).join(" · ");
+    $("source").href = work.source ?? "#evidence";
+    $("source").hidden = !work.source;
+    $("locate").setAttribute("aria-pressed","false");
+    $("locate").onclick = () => {
+      outline.hidden = !outline.hidden;
+      $("locate").setAttribute("aria-pressed",String(!outline.hidden));
+      if (!outline.hidden) markOutline(outline, selected.position);
+    };
+    showRelations(entry.id);
+  }
+  function compare(id) {
+    const pair = [data.images[selected.id],data.images[id]];
+    $("study").hidden = false;
+    $("pairs").replaceChildren(...pair.map((item) => {
+      const figure = make("figure");
+      figure.append(picture(item),caption(item));
+      return figure;
+    }));
+    $("readings").replaceChildren(...pair.filter(item=>item.reading).map(item=>make("p",item.label+" · "+item.reading)));
+    $("study").tabIndex = -1;
+    $("study").focus();
+  }
+  function addEvidence() {
+    $("candidate-list").append(make("p", "匹配使用图像纹理和位置一致性。下列数字记录拟合点，关系说明来自图像库的可追查字段。"));
+    for (const entry of data.candidates) {
+      const p = make("p", data.images[entry.id].label + " · " +
+        (entry.position ? entry.inliers + " 个一致点 · 覆盖 " + Math.round(entry.coverage*100) + "% 的输入区域" : entry.reason));
+      if (entry.position && entry.id !== data.anchor) {
+        const button = make("button","查看这份印本");
+        button.type = "button";
+        button.onclick = () => {show(entry);window.scrollTo(0,0);$("locate").focus();};
+        p.append(" ",button);
+      }
+      $("candidate-list").append(p);
+    }
+  }
+  function showRelations(id) {
+    const items = data.neighbors[id] ?? [];
+    $("study").hidden = true;
+    $("following").hidden = !items.length;
+    $("film").replaceChildren();
+    for (const item of items) {
+      const work = data.images[item.id];
+      const button = make("button");
+      button.type = "button";
+      button.className = "choice";
+      const img = picture(work);
+      img.alt = "";
+      button.append(img,make("span",work.label),make("small",item.basis));
+      button.onclick = () => compare(item.id);
+      $("film").append(button);
+    }
+  }
+  if (selected) {
+    show(selected);
+    const count = data.candidates.filter(entry=>entry.position).length;
+    $("variants").textContent = count > 1 ? "找到 " + count + " 份可能对应的图像。其他印本见发现依据。" : "可展开拟合位置和候选证据。";
+  } else {
+    $("found").textContent = "这一处还没有找到可核查的原作";
+    $("stage").append(picture(data.original));
+    $("source").hidden = true;
+    $("locate").hidden = true;
+  }
+  addEvidence();
+</script>
+</body>
+</html>

@@ -1,11 +1,11 @@
 # VU
 
-VU v0.5.0 is an experimental tool for discovering, understanding, and reusing the value of code.
+VU v0.6.0 is an experimental tool for discovering, understanding, and reusing the value of code and visual work.
 
 | Entry point | Use it to |
 | --- | --- |
 | **Browser** | Search curated code cases, open upstream sources, and rerun the Tracery text experiment with separately addressed random streams. |
-| **Research CLI** | Search the larger public library and optional local records, follow evidence-backed relationships, combine local query routes, revisit saved evidence, and generate Chinese Markdown reports. |
+| **Research CLI** | Search public and local cases, follow evidence-backed relationships, and revisit saved evidence. The visual commands open their results in a local browser. |
 | **Model-assisted research** | Give a model the [find-value guide](skills/find-value/SKILL.md) and use the same CLI on demand. |
 
 ## Run locally
@@ -71,7 +71,7 @@ Use `python -B research.py revisit research-evidence.json --output revisited.md`
 
 Python source supplied as material receives syntax-based observations. Other read-only material formats provide source locations and visible document leads. Performance, correctness in use, and applicability require runtime or human evidence.
 
-### Start from a Java or GDScript definition
+### Start from a named source definition
 
 Install the optional parsers into a virtual environment with Python 3.10+ where compatible wheels are available. The bundle and binding provide Windows x64 and Linux wheels. CPython 3.12–3.14 x64 is the recommended setup. The core CLI has no parser dependency.
 
@@ -82,6 +82,14 @@ python -B research.py "Compare accepted and rejected actions" --source examples/
 ```
 
 On Windows use the environment's `Scripts/python.exe`. On Linux use its `bin/python`. `--source` takes a UTF-8 local file of up to 512 KiB and a unique function or method name. The command runs offline automatically. The receipt keeps the input hash, source lines, syntax observations and any program-generated query routes. Calls and control structures are syntax observations. Read the retrieved references and compare visible outcomes in an actual test when possible. Use [the public source examples](examples/source-discovery/README.md) to reproduce both input paths.
+
+Named JavaScript functions and TypeScript methods use the same optional dependencies. The [four-language example files](examples/source-discovery/README.md) show where to start. A retrieved case is a lead for review.
+
+## Visual observation
+
+Use `python research.py visual left.png right.png --title "Two presentation states" --output view.html` and open the file locally. Each original remains intact. Use `--aligned "Same viewport, scroll position and scale"` when both originals truly share pixel coordinates to enable the split and pixel readout. Use the default side-by-side view for different crops and layouts. The observation receipt stores the conditions, selected viewpoint and original hashes. Recover it with the same input files and `--reopen vu-visual-observation.json`.
+
+For a new local image fragment, run `python research.py visual discover detail.png --library images.json --output discovery.html --evidence discovery.json`. Discovery needs Python 3.11+ and optional dependencies from `python -m pip install --only-binary=:all: -r visual-requirements.txt`. The library contains local raster files relative to the manifest, with `id`, `title` and `file` fields. Use optional `source` for an HTTPS record and `sha256` to verify each original. Catalogued `work` and `series` values, and researcher-supplied `motif` values, let readers follow documented associations after a match. The page shows rejected candidates and lets readers inspect originals before opening the researcher's interpretation. Generated HTML includes copies of the supplied images. Share the JSON if only receipt metadata is needed.
 
 ## Compare two text implementations
 
@@ -105,4 +113,4 @@ VU's original work is distributed under the [MIT License](LICENSE). See [changes
 
 ## 中文
 
-VU 是一个早期代码价值发现工具。运行后可检索代码案例、打开固定版本的原件，并比较不同取样方式下的文本改动。新案例可复跑 SQLite 快照对照、Git 差异与调用身份，以及重复事件的配对边界。
+VU 可以从代码、图像或既有记录开始研究。命令行可找案例、比较原图并回到保存过的观察位置。浏览器主页保留案例浏览与 Tracery 实验。
