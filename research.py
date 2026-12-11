@@ -244,7 +244,7 @@ def material_suggestions(observations):
 
 
 def research(topic, materials, requested, search, offline, library=None, variants=(), model_variants=(),
-             github_proxy=None):
+             github_proxy=None, structure=None):
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     public = bundled_cases()
     local = load_cases(library, local=True) if library is not None else []
@@ -261,6 +261,9 @@ def research(topic, materials, requested, search, offline, library=None, variant
     routes = []
     variants_with_source = [("用户改写", value) for value in variants]
     variants_with_source += [("模型改写", value) for value in model_variants]
+    if structure:
+        seen = {query for _, query in variants_with_source} | {original}
+        variants_with_source += [("源码结构线索", query) for query in structure["queries"] if query not in seen]
     if variants_with_source:
         pending = [case for case in catalog if case["id"] not in fixed]
         hits = [{"id": case["id"]} for case in base_cases if case["id"] not in fixed]
@@ -316,7 +319,7 @@ def research(topic, materials, requested, search, offline, library=None, variant
     elif search == "none":
         notes.append("本次未启用外部搜索；仅按显式材料请求读取链接")
     observations = [observe(item, topic) for item in documents]
-    return {
+    result = {
         "topic": topic or (cases[0]["title"] if cases else "用户提供的材料"),
         "started_utc": started,
         "search_mode": "offline" if offline else search,
@@ -336,6 +339,9 @@ def research(topic, materials, requested, search, offline, library=None, variant
         "searches": searches, "selected_candidate": selected,
         "issues": notes,
     }
+    if structure is not None:
+        result["source_structure"] = structure
+    return result
 
 
 def write_report(report, output):
@@ -384,6 +390,8 @@ def main():
                         help="模型提供的本地查询改写，与 --variant 合计最多两条")
     parser.add_argument("--material", action="append", default=[], metavar="PATH_OR_URL",
                         help="本地文件、目录或公开 HTTPS 链接，可重复")
+    parser.add_argument("--source", type=Path, help="离线提取本地 Java 或 GDScript 函数结构")
+    parser.add_argument("--symbol", help="与 --source 配合使用的唯一函数或方法名")
     parser.add_argument("--search", choices=["none", "github"], default="none",
                         help="可选在线搜索，GitHub 使用公开接口")
     parser.add_argument("--github-proxy", metavar="HTTP_PROXY",
@@ -399,8 +407,12 @@ def main():
     if args.topic.startswith(("https://", "http://")) and len(args.topic.split()) == 1:
         args.material.insert(0, args.topic)
         args.topic = ""
-    if not (args.topic or args.material or args.asset):
-        parser.error("请提供研究主题、--asset 或 --material")
+    if bool(args.source) != bool(args.symbol):
+        parser.error("--source 与 --symbol 必须同时提供")
+    if args.source and (args.search != "none" or args.github_proxy is not None):
+        parser.error("本地源码结构入口仅支持离线研究")
+    if not (args.topic or args.material or args.asset or args.source):
+        parser.error("请提供研究主题、--asset、--material 或 --source")
     seen_queries = {args.topic.casefold()}
     variants, model_variants = [], []
     for target, values in ((variants, args.variant), (model_variants, args.model_variant)):
@@ -421,9 +433,18 @@ def main():
     for path in (args.output, args.evidence):
         if path and path.exists():
             parser.error(f"输出文件已存在：{path}")
+    structure = None
+    if args.source:
+        from research_structure import inspect_source
+
+        args.offline = True
+        try:
+            structure = inspect_source(args.source, args.symbol)
+        except (OSError, ValueError) as error:
+            parser.error(f"无法读取源码结构：{error}")
     try:
         result = research(args.topic, args.material, args.asset, args.search, args.offline, args.library,
-                          variants, model_variants, args.github_proxy)
+                          variants, model_variants, args.github_proxy, structure)
     except KeyError as error:
         parser.error(f"无法定位已有案例：{error}")
     except (OSError, ValueError) as error:

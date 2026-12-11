@@ -19,6 +19,8 @@ python -B research.py compare --help
 
 Use the [README](../../README.md) for runtime setup and the GitHub API proxy option. If public search fails, obtain the original through your GitHub connector, browser or Git, record its version, and pass the local text to VU. Use public wording for online queries. Keep private source and private questions in offline research.
 
+For a local Java or GDScript definition, use `--source path --symbol name`. Inspect the line numbers and the independent source-derived query route. A match suggests where to read next. In stateful work, check which choices are legal, which were attempted, what happened through the normal entry point, and what remained visible at the next decision. Record a contrast or an exhausted search when it materially changes the conclusion.
+
 Open the specific source behind a useful result. Say which material actually supports the claim, what it demonstrated under its own conditions, and what still needs a real run. A historical case can supply a method, failure example or counterexample. A relationship is a reason to inspect another original source.
 
 If a source suggests an overlooked possibility, give it a concrete consequence to investigate. Compare plausible uses before narrowing to one. When the same recorded outputs can answer a revised question, return to the saved evidence before commissioning another run. Report what the chosen evidence changed in the work.

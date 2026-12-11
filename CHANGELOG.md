@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.0
+
+- Trace one Java or GDScript definition with optional Tree-sitter parsers. Keep its file hash, source lines, call names and control structures in a local research receipt.
+- Add an independent local search route from recognized structural clues. Keep the user's question and other query routes. Inspect the resulting cases and relationships against the source and actual behavioral evidence.
+- Add publicly traceable research cases and reusable source-to-evidence examples. The browser desk and its experiments retain their existing entry points.
+
 ## v0.4.0
 
 - Research from a larger public case library and optional local records. Follow source-backed relationships to neighboring work, historical evidence, and counterexamples.

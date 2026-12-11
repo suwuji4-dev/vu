@@ -436,6 +436,10 @@ def render(result):
     case_focus = cases[0] if cases and primary is None else None
     author = next((row for row in materials if row.get("author_note") and describes_material(row, primary)), None)
     headline = [f"# 代码价值研究｜{plain(topic)}", "", "## 发现了什么", ""]
+    structure = result.get("source_structure")
+    if structure is not None:
+        headline += [f"从本地 {plain(structure['language'])} 源码提取了 "
+                     f"{plain(structure['symbol'])} 的调用与控制结构。", ""]
     examples = author.get("examples", []) if author else []
     if examples:
         sample = "，".join(f"输入 {plain(row['input'])}，文档给出 {plain(row['output'])}" for row in examples)
@@ -470,6 +474,8 @@ def render(result):
                      "与本问题的实际关联和使用效果待验证。"]
     elif cases:
         headline += [f"找到相关案例 **{plain(cases[0]['title'])}**。可从已有证据和关联原件继续查阅。"]
+    elif structure is not None:
+        headline += ["源码结构已记录，尚无可供判断的对应案例。"]
     elif result["suggestions"]:
         headline += ["目前有可继续使用的检索方案，尚无可供判断的新材料。"]
     else:
@@ -573,6 +579,20 @@ def render(result):
     for issue in result["issues"]:
         evidence.append(f"- {plain(issue)}")
     evidence += ["- 本次只读取选中的文本与文件。报告引用的已有实测见各自原件，本次未执行源码及依赖。"]
+    if structure is not None:
+        evidence += [
+            "", "### 本地源码结构", "",
+            (f"- {plain(structure['file'])} · {plain(structure['symbol'])} · "
+             f"第 {structure['first_line']}–{structure['last_line']} 行。"
+             f" SHA-256：{plain(structure['source_sha256'])}。"),
+            "- 调用名与控制节点来自语法树。检索用的机制词是启发式线索，实际可达性和行为需按原件复核。",
+        ]
+        if structure["file_has_parse_errors"]:
+            evidence += ["- 文件其他位置含解析错误。所选定义内未见解析错误。"]
+        if structure["sites_truncated"]:
+            evidence += ["- 回执仅保留前 48 处调用与前 24 处控制节点。"]
+        for site in sorted(structure["calls"] + structure["controls"], key=lambda row: row["line"]):
+            evidence += [f"- 第 {site['line']} 行 · {plain(site.get('name', site.get('kind')))}"]
     if cases:
         evidence += ["", "### 已有案例及其历史证据", ""]
     for case in cases:

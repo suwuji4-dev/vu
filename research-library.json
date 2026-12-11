@@ -1047,5 +1047,83 @@
         "ref": "https://yannakakis.net/wp-content/uploads/2018/10/QualityDiversityThroughSurprise.pdf"
       }
     ]
+  },
+  {
+    "id": "maginet-bounded-search",
+    "title": "Maginet · 有界搜索与完整结果缓存",
+    "kind": "游戏策略搜索",
+    "version": "87a2740ea58ac0fe14edd68ea7ab5e761726bb41 · MIT",
+    "action": "将节点上限与缓存容量分开控制；缓存关闭时对照搜索结果，节点预算或取消触发时保留最近一次完整深度的合法行动。",
+    "evidence": "固定 Rust 源码及 search.rs 测试展示缓存启停、双方及不同技能深度下的结果对照，并覆盖节点上限和取消后的合法后备。本条据固定原件及既有报告整理，未在本次重跑上游测试。",
+    "boundary": "局面哈希、评分、历史规则和完整深度语义属于 Maginet。移植到其他游戏前需验证局面等价性、搜索终止状态及后备行动合法性。",
+    "possibility": "在研究结果中分别显示预算耗尽、最后完成深度、缓存命中带来的计算变化及合法后备，避免将部分搜索误读为完整结论。",
+    "research_terms": [
+      {
+        "use": "有界博弈搜索、迭代加深、搜索取消、合法后备、缓存正确性、transposition table",
+        "term": "Maginet search.rs",
+        "ref": "https://github.com/evrimoztamur/maginet/blob/87a2740ea58ac0fe14edd68ea7ab5e761726bb41/shared/src/logic/search.rs"
+      }
+    ],
+    "links": [
+      [
+        "固定搜索实现",
+        "https://github.com/evrimoztamur/maginet/blob/87a2740ea58ac0fe14edd68ea7ab5e761726bb41/shared/src/logic/search.rs"
+      ],
+      [
+        "固定搜索测试",
+        "https://github.com/evrimoztamur/maginet/blob/87a2740ea58ac0fe14edd68ea7ab5e761726bb41/shared/tests/search.rs#L33"
+      ],
+      [
+        "MIT 许可",
+        "https://github.com/evrimoztamur/maginet/blob/87a2740ea58ac0fe14edd68ea7ab5e761726bb41/LICENSE.txt"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "工作室策略参照",
+        "target": "open-spiel-state",
+        "reason": "OpenSpiel 提供合法动作与状态克隆，Maginet 展示如何保留预算受限时的完整结果和合法后备。",
+        "ref": "https://github.com/evrimoztamur/maginet/blob/87a2740ea58ac0fe14edd68ea7ab5e761726bb41/shared/tests/search.rs#L33"
+      }
+    ]
+  },
+  {
+    "id": "gdquest-procgen-dungeon",
+    "title": "GDQuest Godot PCG · 房间生成与可视化调试",
+    "kind": "交互式程序化生成",
+    "version": "19c98cee16ed18e642b3ce178f4c649d56b334b2 · 源码 MIT；美术资产 CC-BY-4.0",
+    "action": "以 Godot 场景参数控制矩形房间生成，拒绝重叠房间并连接相邻房间；生成数据绘制到 TileMap。项目使用计时展示生成步骤，便于观察和调试。",
+    "evidence": "固定 rectangular.gd 可见导出参数、随机房间生成、重叠检测、走廊连接和 TileMap 绘制；同版本 README 列明基础地牢生成演示与逐步可视化用途。本次核对固定提交及许可文本，未运行演示。",
+    "boundary": "这是基础演示：每个新房间尝试一次，重叠即跳过；相连关系按成功加入顺序连接。不能据此推断所有房间均生成或完整连通性已验证。源码 MIT，仓库美术资产另受 CC-BY-4.0 约束。",
+    "possibility": "让创作者调整生成参数并观察房间布局形成过程；后续可将连通性、失败尝试数和种子作为可见结果，辅助判断参数变化如何影响生成质量。",
+    "research_terms": [
+      {
+        "use": "Godot 地牢生成、程序化内容、房间布局、生成过程可视化、交互式关卡生成",
+        "term": "Godot PCG BasicDungeonGenerator",
+        "ref": "https://github.com/gdquest-demos/godot-4-procedural-generation/tree/19c98cee16ed18e642b3ce178f4c649d56b334b2/godot4/basic_dungeon"
+      }
+    ],
+    "links": [
+      [
+        "固定矩形地牢生成源码",
+        "https://github.com/gdquest-demos/godot-4-procedural-generation/blob/19c98cee16ed18e642b3ce178f4c649d56b334b2/godot4/basic_dungeon/01_rectangular/rectangular.gd"
+      ],
+      [
+        "固定版本项目说明",
+        "https://github.com/gdquest-demos/godot-4-procedural-generation/blob/19c98cee16ed18e642b3ce178f4c649d56b334b2/README.md"
+      ],
+      [
+        "固定版本许可及资产条件",
+        "https://github.com/gdquest-demos/godot-4-procedural-generation/blob/19c98cee16ed18e642b3ce178f4c649d56b334b2/LICENSE"
+      ]
+    ],
+    "relations": [
+      {
+        "kind": "程序生成的近邻",
+        "target": "wavefunctioncollapse",
+        "reason": "矩形地牢构造着眼于房间与走廊，WFC 处理局部邻接约束。两者对失败和全局连通的保证不同。",
+        "ref": "https://github.com/gdquest-demos/godot-4-procedural-generation/blob/19c98cee16ed18e642b3ce178f4c649d56b334b2/godot4/basic_dungeon/01_rectangular/rectangular.gd"
+      }
+    ]
   }
 ]

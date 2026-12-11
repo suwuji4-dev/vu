@@ -1,6 +1,6 @@
 # VU
 
-VU v0.4.0 is an experimental tool for discovering, understanding, and reusing the value of code.
+VU v0.5.0 is an experimental tool for discovering, understanding, and reusing the value of code.
 
 | Entry point | Use it to |
 | --- | --- |
@@ -69,7 +69,19 @@ The report shows why a case was retrieved and links to source-backed comparisons
 
 Use `python -B research.py revisit research-evidence.json --output revisited.md` to reopen a saved research result with the current report renderer. This reads the evidence file and preserves the original retrieval, materials, and cases. It performs no online requests and uses a new output file. The report identifies sampled material, historical case evidence, and related leads by their source.
 
-Python source receives syntax-based observations. Other languages and text provide source locations and visible document leads. Performance, correctness in use, and applicability require runtime or human evidence.
+Python source supplied as material receives syntax-based observations. Other read-only material formats provide source locations and visible document leads. Performance, correctness in use, and applicability require runtime or human evidence.
+
+### Start from a Java or GDScript definition
+
+Install the optional parsers into a virtual environment with Python 3.10+ where compatible wheels are available. The bundle and binding provide Windows x64 and Linux wheels. CPython 3.12–3.14 x64 is the recommended setup. The core CLI has no parser dependency.
+
+```sh
+python -m pip install --only-binary=:all: -r source-requirements.txt
+python -B research.py --source examples/source-discovery/RoomLayout.java --symbol build --evidence source-study.json
+python -B research.py "Compare accepted and rejected actions" --source examples/source-discovery/ActionBoard.gd --symbol submit --output action-study.md
+```
+
+On Windows use the environment's `Scripts/python.exe`. On Linux use its `bin/python`. `--source` takes a UTF-8 local file of up to 512 KiB and a unique function or method name. The command runs offline automatically. The receipt keeps the input hash, source lines, syntax observations and any program-generated query routes. Calls and control structures are syntax observations. Read the retrieved references and compare visible outcomes in an actual test when possible. Use [the public source examples](examples/source-discovery/README.md) to reproduce both input paths.
 
 ## Compare two text implementations
 
