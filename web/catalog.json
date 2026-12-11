@@ -69,6 +69,12 @@
     "kind": "资源组织",
     "version": "CPython 3.14.7 · PSF License",
     "action": "动态建立清理次序，允许在运行中决定资源数量和回调。",
+    "research_terms": [
+      {"use": "资源清理、异常退出、资源收尾、resource cleanup、context manager", "term": "ExitStack",
+       "ref": "https://docs.python.org/3/library/contextlib.html#contextlib.ExitStack"},
+      {"use": "异步资源、异步收尾、asynchronous cleanup", "term": "AsyncExitStack",
+       "ref": "https://docs.python.org/3/library/contextlib.html#contextlib.AsyncExitStack"}
+    ],
     "evidence": "和原生嵌套 with 对照，有限枚举定位了方法绑定、异常链丢失及重抛自环。原消费路径另在 unittest.mock 上复核。",
     "boundary": "清理步骤都执行，诊断信息仍可能不同。3.15 的描述符行为已演化，不能把旧样本当成现行合同。",
     "possibility": "用嵌套控制流当参照，继续查其他动态资源组合的可替换边界。",
@@ -85,6 +91,10 @@
     "kind": "并行与缓存",
     "version": "CPython 3.14.7 复跑及两次历史改动 · PSF License",
     "action": "普通属性读取、不同实例并行及 super() 继承访问，需要不同参照。",
+    "research_terms": [
+      {"use": "读属性、继承读取、缓存、super", "term": "non-data descriptor",
+       "ref": "https://docs.python.org/3/howto/descriptor.html#invocation-from-an-instance"}
+    ],
     "evidence": "四个不同冷实例的结构对照从约 246 毫秒变为 64 毫秒。四线程读取同一冷实例，getter 则由一次变为四次。恢复显式查询后，受测 super() 路径再次只算一次。",
     "boundary": "旧版用共享锁结构模型，缺正式服务吞吐数据。不同实例的收益不能替代同一实例的并发合同。",
     "possibility": "在复用缓存前先区分共享对象、重复计算代价和框架实际调用路径。",
@@ -149,6 +159,12 @@
     "kind": "持久化",
     "version": "SQLite 3.50.4 · Online Backup API / VACUUM INTO",
     "action": "通过 SQLite 读视图生成副本。根据用途选择新连接或先固定读事务，再核对副本的提交内容。",
+    "research_terms": [
+      {"use": "游戏存档、写到一半、读档、突然退出、崩溃恢复、file persistence", "term": "atomic commit",
+       "ref": "https://www.sqlite.org/atomiccommit.html"},
+      {"use": "写入中备份、程序不停机、备份、快照、恢复旧版本", "term": "online backup",
+       "ref": "https://www.sqlite.org/backup.html"}
+    ],
     "evidence": "提交后四种副本都通过完整性检查，只有新读者备份与 VACUUM INTO 读到最新提交。同样缩到 24,576 字节，备份后原地 VACUUM 改变了无索引表的隐式行地址，VACUUM INTO 在样本中保留了它。",
     "boundary": "主文件单独复制可能漏掉 WAL。固定读者可主动保留旧视图。隐式行地址没有跨操作的通用保证。",
     "possibility": "比较实验恢复时，分别核对文件完整性、选定的已提交版本与下游仍依赖的记录身份。",
@@ -200,6 +216,13 @@
     "evidence": "重复记录从 199 行添至 200 行，默认自动过滤使两方向的匹配分别为 0 和 199。两处插入的后续实验里，保留两个稳定检查点找回全部 200 条原事件，一个锚点找回 100 条。",
     "boundary": "标签完全相同也可能隐藏身份变化。关闭自动过滤在本轮重复长序列上增加耗时；锚点本身的稳定性要从原记录核实。",
     "possibility": "为反复追读的操作保留少量真实阶段标记，并在需要一一对应时核对独立事件地址。",
+    "research_terms": [
+      {
+        "use": "align sequences after edits and compare identity across repeated events",
+        "term": "SequenceMatcher",
+        "ref": "https://docs.python.org/3.14/library/difflib.html#difflib.SequenceMatcher"
+      }
+    ],
     "links": [
       [
         "固定 CPython 实现",
